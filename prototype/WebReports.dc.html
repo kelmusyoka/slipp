@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Reports</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+input,select{font-family:inherit}
+.sb a{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:11px;font-size:14px;font-weight:600;color:#9A978F}
+.sb a.on{background:#fff;color:#141413;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card{background:#fff;border:1px solid #EDEBE6;border-radius:18px;padding:22px}
+.fld{border:1.5px solid #E8E6E1;border-radius:11px;padding:11px 13px;font-size:14px;width:100%;box-sizing:border-box}
+.opt{border:1.5px solid #E8E6E1;border-radius:12px;padding:13px 15px;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px}
+.opt.on{border-color:#F2641E;background:#FFF7F1}
+</style>
+</helmet>
+<div style="min-height:1500px;background:#F6F5F2;color:#141413;display:flex;flex-wrap:wrap">
+
+  <aside class="sb" style="flex:0 0 232px;min-width:200px;background:#F0EEE9;padding:22px 16px;display:flex;flex-direction:column;gap:5px;border-right:1px solid #E7E4DE">
+    <div style="display:flex;align-items:center;gap:10px;padding:4px 10px 20px">
+      <div style="width:34px;height:34px;border-radius:10px;background:#F2641E;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <span style="font-size:20px;font-weight:800">Slipp</span>
+    </div>
+    <a href="WebOverview.dc.html">◱ Overview</a>
+    <a href="WebAnalytics.dc.html">◴ Analytics</a>
+    <a href="WebBudgets.dc.html">◷ Budgets</a>
+    <a href="WebReceipts.dc.html">🧾 Receipts</a>
+    <a href="WebVAT.dc.html">% VAT / Tax</a>
+    <a href="WebReports.dc.html" class="on">⤓ Reports</a>
+    <a href="WebIntegrations.dc.html">⇄ Integrations</a>
+    <a href="WebSettings.dc.html">⚙ Settings</a>
+  </aside>
+
+  <main style="flex:999 1 620px;min-width:0;padding:26px 34px">
+    <div style="margin-bottom:22px"><div style="font-size:13px;color:#9A978F">Generate &amp; download</div><div style="font-size:26px;font-weight:800;letter-spacing:-.4px">Reports &amp; export</div></div>
+
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:18px">
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;margin-bottom:18px">New report</div>
+
+        <label style="font-size:12.5px;font-weight:600;color:#6B7280;display:block;margin-bottom:8px">Report type</label>
+        <select class="fld" style="margin-bottom:18px"><option>Expense summary</option><option>Full receipt register</option><option>VAT input (KRA)</option><option>Category breakdown</option><option>Per-merchant totals</option></select>
+
+        <label style="font-size:12.5px;font-weight:600;color:#6B7280;display:block;margin-bottom:8px">Date range</label>
+        <div style="display:flex;gap:10px;margin-bottom:12px">
+          <input class="fld" value="01 Oct 2026"><span style="align-self:center;color:#9A978F">→</span><input class="fld" value="10 Dec 2026">
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:18px">
+          <button onClick="{{ noop }}" style="border:1px solid #E8E6E1;background:#fff;border-radius:20px;padding:6px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#4B4842">This month</button>
+          <button onClick="{{ noop }}" style="border:1px solid #E8E6E1;background:#fff;border-radius:20px;padding:6px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#4B4842">Last quarter</button>
+          <button onClick="{{ noop }}" style="border:1px solid #E8E6E1;background:#fff;border-radius:20px;padding:6px 13px;font-size:12px;font-weight:600;cursor:pointer;color:#4B4842">This year</button>
+        </div>
+
+        <label style="font-size:12.5px;font-weight:600;color:#6B7280;display:block;margin-bottom:8px">Include</label>
+        <div style="display:flex;flex-direction:column;gap:9px;font-size:13.5px;margin-bottom:20px">
+          <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" checked> Line items &amp; VAT breakdown</label>
+          <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" checked> Receipt image thumbnails (PDF)</label>
+          <label style="display:flex;align-items:center;gap:10px"><input type="checkbox"> Only reclaimable tax invoices</label>
+        </div>
+
+        <label style="font-size:12.5px;font-weight:600;color:#6B7280;display:block;margin-bottom:8px">Format</label>
+        <div style="display:flex;gap:11px;margin-bottom:22px">
+          <button onClick="{{ pickCsv }}" class="opt {{csvOn}}" style="flex:1">📄 CSV (Excel)</button>
+          <button onClick="{{ pickPdf }}" class="opt {{pdfOn}}" style="flex:1">📕 PDF</button>
+        </div>
+
+        <div style="background:#F2641E;color:#fff;text-align:center;padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer">Generate {{fmtLabel}} report</div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;margin-bottom:16px">Recent exports</div>
+        <sc-for list="{{files}}" as="f" hint-placeholder-count="5">
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #F0EEE9">
+            <div style="width:38px;height:38px;border-radius:10px;background:{{f.bg}};color:{{f.fg}};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0">{{f.ext}}</div>
+            <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600">{{f.name}}</div><div style="font-size:11.5px;color:#9A978F">{{f.meta}}</div></div>
+            <div style="color:#F2641E;font-weight:700;cursor:pointer;font-size:18px">⤓</div>
+          </div>
+        </sc-for>
+        <div style="margin-top:16px;background:#F6F5F2;border-radius:12px;padding:14px;font-size:12.5px;color:#6B7280;line-height:1.5">💡 Scheduled reports: email a monthly expense summary to your accountant automatically. <span style="color:#F2641E;font-weight:600">Set up →</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={fmt:'pdf'}; }
+  renderVals(){
+    const pdf=this.state.fmt==='pdf';
+    const files=[
+      ['PDF','#FDE7E5','#C0392B','Expense summary — Nov 2026','PDF · 1.2 MB · 2 Dec'],
+      ['CSV','#E3F5EC','#17A673','Receipt register — Q3 2026','CSV · 86 rows · 1 Oct'],
+      ['PDF','#FDE7E5','#C0392B','VAT input report — Oct 2026','PDF · 420 KB · 20 Nov'],
+      ['CSV','#E3F5EC','#17A673','Per-merchant totals — 2026','CSV · 34 rows · 15 Nov']
+    ].map(f=>({ext:f[0],bg:f[1],fg:f[2],name:f[3],meta:f[4]}));
+    return {
+      pickCsv:()=>this.setState({fmt:'csv'}), pickPdf:()=>this.setState({fmt:'pdf'}), noop:()=>{},
+      csvOn: pdf?'':'on', pdfOn: pdf?'on':'', fmtLabel: pdf?'PDF':'CSV', files
+    };
+  }
+}
+</script>
+</body>
+</html>

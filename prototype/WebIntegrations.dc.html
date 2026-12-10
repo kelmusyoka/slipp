@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Integrations</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.sb a{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:11px;font-size:14px;font-weight:600;color:#9A978F}
+.sb a.on{background:#fff;color:#141413;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card{background:#fff;border:1px solid #EDEBE6;border-radius:18px;padding:20px}
+.map{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #F0EEE9;font-size:13.5px}
+th{text-align:left;font-size:11.5px;color:#9A978F;font-weight:700;padding:0 14px 12px}
+td{padding:11px 14px;font-size:13px;border-top:1px solid #F0EEE9}
+</style>
+</helmet>
+<div style="min-height:1500px;background:#F6F5F2;color:#141413;display:flex;flex-wrap:wrap">
+
+  <aside class="sb" style="flex:0 0 232px;min-width:200px;background:#F0EEE9;padding:22px 16px;display:flex;flex-direction:column;gap:5px;border-right:1px solid #E7E4DE">
+    <div style="display:flex;align-items:center;gap:10px;padding:4px 10px 20px">
+      <div style="width:34px;height:34px;border-radius:10px;background:#F2641E;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <span style="font-size:20px;font-weight:800">Slipp</span>
+    </div>
+    <a href="WebOverview.dc.html">◱ Overview</a>
+    <a href="WebAnalytics.dc.html">◴ Analytics</a>
+    <a href="WebBudgets.dc.html">◷ Budgets</a>
+    <a href="WebReceipts.dc.html">🧾 Receipts</a>
+    <a href="WebVAT.dc.html">% VAT / Tax</a>
+    <a href="WebReports.dc.html">⤓ Reports</a>
+    <a href="WebIntegrations.dc.html" class="on">⇄ Integrations</a>
+    <a href="WebSettings.dc.html">⚙ Settings</a>
+  </aside>
+
+  <main style="flex:999 1 620px;min-width:0;padding:26px 34px">
+    <div style="margin-bottom:22px"><div style="font-size:13px;color:#9A978F">Accounting &amp; sync</div><div style="font-size:26px;font-weight:800;letter-spacing:-.4px">Integrations</div></div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div style="width:54px;height:54px;border-radius:14px;background:#2CA01C;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:19px">qb</div>
+        <div style="flex:1;min-width:180px"><div style="font-size:17px;font-weight:800">QuickBooks Online</div><div style="font-size:13px;color:#17A673;font-weight:600">● Connected to Duka Labs Ltd · auto-sync on</div></div>
+        <div style="display:flex;gap:10px">
+          <div style="background:#F2641E;color:#fff;border-radius:11px;padding:11px 16px;font-size:13.5px;font-weight:700;cursor:pointer">Sync now</div>
+          <div style="border:1.5px solid #E8E6E1;border-radius:11px;padding:11px 16px;font-size:13.5px;font-weight:600;color:#6B7280;cursor:pointer">Disconnect</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:30px;background:#F6F5F2;border-radius:12px;padding:14px 18px;margin-top:16px;font-size:13px">
+        <div><div style="color:#9A978F">Last sync</div><div style="font-weight:700;margin-top:3px">Today · 14:33</div></div>
+        <div><div style="color:#9A978F">Synced receipts</div><div style="font-weight:700;margin-top:3px">45</div></div>
+        <div><div style="color:#9A978F">Pending</div><div style="font-weight:700;margin-top:3px;color:#C98A1E">3</div></div>
+        <div><div style="color:#9A978F">Failed</div><div style="font-weight:700;margin-top:3px;color:#C0392B">1</div></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1.1fr;gap:16px">
+      <div class="card">
+        <div style="font-size:16px;font-weight:700">Category mapping</div>
+        <div style="font-size:12px;color:#9A978F;margin:3px 0 10px">Slipp category → QuickBooks account</div>
+        <div class="map"><span style="flex:1;font-weight:600"><span style="color:#F2641E">●</span> Groceries</span><span style="color:#B4AFA6">→</span><span style="flex:1;text-align:right;color:#4B4842">Cost of Goods Sold</span></div>
+        <div class="map"><span style="flex:1;font-weight:600"><span style="color:#2F6BD6">●</span> Fuel &amp; transport</span><span style="color:#B4AFA6">→</span><span style="flex:1;text-align:right;color:#4B4842">Motor Vehicle Expenses</span></div>
+        <div class="map"><span style="flex:1;font-weight:600"><span style="color:#B5760B">●</span> Utilities</span><span style="color:#B4AFA6">→</span><span style="flex:1;text-align:right;color:#4B4842">Utilities</span></div>
+        <div class="map"><span style="flex:1;font-weight:600"><span style="color:#17A673">●</span> Meals</span><span style="color:#B4AFA6">→</span><span style="flex:1;text-align:right;color:#C98A1E;font-weight:600">Choose account ▾</span></div>
+        <div class="map" style="border-bottom:none"><span style="flex:1;font-weight:600"><span style="color:#7C53D9">●</span> Office supplies</span><span style="color:#B4AFA6">→</span><span style="flex:1;text-align:right;color:#4B4842">Office Expenses</span></div>
+      </div>
+
+      <div class="card" style="padding:20px 6px 8px">
+        <div style="padding:0 14px;font-size:16px;font-weight:700;margin-bottom:12px">Sync history</div>
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr><th style="padding-left:18px">RECEIPT</th><th>TIME</th><th style="text-align:right;padding-right:18px">RESULT</th></tr></thead>
+          <tbody>
+            <tr><td style="padding-left:18px;font-weight:600">Naivas Supermarket</td><td style="color:#6B7280">Today 14:33</td><td style="text-align:right;padding-right:18px"><span style="color:#17A673;font-weight:700">● Synced</span></td></tr>
+            <tr><td style="padding-left:18px;font-weight:600">Total Energies</td><td style="color:#6B7280">Today 14:30</td><td style="text-align:right;padding-right:18px"><span style="color:#C0392B;font-weight:700;cursor:pointer">Failed · Retry</span></td></tr>
+            <tr><td style="padding-left:18px;font-weight:600">Kenya Power</td><td style="color:#6B7280">Today 09:11</td><td style="text-align:right;padding-right:18px"><span style="color:#C98A1E;font-weight:700">● Queued</span></td></tr>
+            <tr><td style="padding-left:18px;font-weight:600">Text Book Centre</td><td style="color:#6B7280">Yesterday</td><td style="text-align:right;padding-right:18px"><span style="color:#17A673;font-weight:700">● Synced</span></td></tr>
+            <tr><td style="padding-left:18px;font-weight:600">Java House</td><td style="color:#6B7280">Yesterday</td><td style="text-align:right;padding-right:18px"><span style="color:#17A673;font-weight:700">● Synced</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;display:flex;align-items:center;gap:16px;opacity:.75">
+      <div style="width:48px;height:48px;border-radius:13px;background:#EDEBE6;display:flex;align-items:center;justify-content:center;font-weight:800;color:#6B7280">X</div>
+      <div style="flex:1"><div style="font-size:15px;font-weight:700">Xero</div><div style="font-size:12.5px;color:#9A978F">Not connected</div></div>
+      <div style="border:1.5px solid #E8E6E1;border-radius:11px;padding:10px 16px;font-size:13.5px;font-weight:700;color:#F2641E;cursor:pointer">Connect</div>
+    </div>
+  </main>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":1500}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Settings</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+input,select{font-family:inherit}
+.sb a{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:11px;font-size:14px;font-weight:600;color:#9A978F}
+.sb a.on{background:#fff;color:#141413;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card{background:#fff;border:1px solid #EDEBE6;border-radius:18px;padding:22px}
+.fld{border:1.5px solid #E8E6E1;border-radius:11px;padding:11px 13px;font-size:14px;width:100%;box-sizing:border-box}
+.lbl{font-size:12.5px;font-weight:600;color:#6B7280;display:block;margin-bottom:7px}
+.tab{padding:9px 15px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;color:#9A978F;border:none;background:transparent}
+.tab.on{background:#141413;color:#fff}
+.cat{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F0EEE9;font-size:13.5px;font-weight:600}
+</style>
+</helmet>
+<div style="min-height:1500px;background:#F6F5F2;color:#141413;display:flex;flex-wrap:wrap">
+
+  <aside class="sb" style="flex:0 0 232px;min-width:200px;background:#F0EEE9;padding:22px 16px;display:flex;flex-direction:column;gap:5px;border-right:1px solid #E7E4DE">
+    <div style="display:flex;align-items:center;gap:10px;padding:4px 10px 20px">
+      <div style="width:34px;height:34px;border-radius:10px;background:#F2641E;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <span style="font-size:20px;font-weight:800">Slipp</span>
+    </div>
+    <a href="WebOverview.dc.html">◱ Overview</a>
+    <a href="WebAnalytics.dc.html">◴ Analytics</a>
+    <a href="WebBudgets.dc.html">◷ Budgets</a>
+    <a href="WebReceipts.dc.html">🧾 Receipts</a>
+    <a href="WebVAT.dc.html">% VAT / Tax</a>
+    <a href="WebReports.dc.html">⤓ Reports</a>
+    <a href="WebIntegrations.dc.html">⇄ Integrations</a>
+    <a href="WebSettings.dc.html" class="on">⚙ Settings</a>
+  </aside>
+
+  <main style="flex:999 1 620px;min-width:0;padding:26px 34px">
+    <div style="margin-bottom:18px"><div style="font-size:13px;color:#9A978F">Workspace</div><div style="font-size:26px;font-weight:800;letter-spacing:-.4px">Settings</div></div>
+
+    <div style="display:flex;gap:6px;background:#F0EEE9;border-radius:12px;padding:5px;margin-bottom:20px;width:fit-content">
+      <button onClick="{{ t0 }}" class="tab {{c0}}">Business profile</button>
+      <button onClick="{{ t1 }}" class="tab {{c1}}">Categories</button>
+      <button onClick="{{ t2 }}" class="tab {{c2}}">Billing</button>
+    </div>
+
+    <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ true }}">
+      <div class="card" style="max-width:760px">
+        <div style="font-size:16px;font-weight:700;margin-bottom:18px">Business profile</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div><label class="lbl">Business name</label><input class="fld" value="Duka Labs Ltd"></div>
+          <div><label class="lbl">KRA PIN</label><input class="fld" value="P051234567X" style="font-weight:600;letter-spacing:.5px"></div>
+          <div><label class="lbl">VAT registered</label><select class="fld"><option>Yes — registered</option><option>No</option></select></div>
+          <div><label class="lbl">Default VAT rate</label><select class="fld"><option>16%</option><option>8%</option><option>0%</option></select></div>
+          <div><label class="lbl">Currency</label><select class="fld"><option>KES — Kenyan Shilling</option><option>USD</option></select></div>
+          <div><label class="lbl">VAT period</label><select class="fld"><option>Monthly</option><option>Quarterly</option></select></div>
+          <div><label class="lbl">Business email</label><input class="fld" value="amina@dukalabs.co.ke"></div>
+          <div><label class="lbl">Sector</label><select class="fld"><option>Retail &amp; trade</option><option>Professional services</option></select></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:22px"><div style="background:#F2641E;color:#fff;border-radius:11px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer">Save changes</div><div style="border:1.5px solid #E8E6E1;border-radius:11px;padding:12px 20px;font-size:14px;font-weight:600;color:#6B7280;cursor:pointer">Cancel</div></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isCats }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="max-width:620px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-size:16px;font-weight:700">Categories &amp; auto-rules</span><span style="color:#F2641E;font-weight:700;font-size:13.5px;cursor:pointer">+ New category</span></div>
+        <div style="font-size:12.5px;color:#9A978F;margin-bottom:8px">Rules auto-assign a category when a receipt matches a merchant.</div>
+        <div class="cat"><span style="color:#F2641E">●</span><span style="flex:1">Groceries</span><span style="font-size:12px;color:#9A978F;font-weight:500">Naivas, Chandarana →</span></div>
+        <div class="cat"><span style="color:#2F6BD6">●</span><span style="flex:1">Fuel &amp; transport</span><span style="font-size:12px;color:#9A978F;font-weight:500">Total, Shell →</span></div>
+        <div class="cat"><span style="color:#B5760B">●</span><span style="flex:1">Utilities</span><span style="font-size:12px;color:#9A978F;font-weight:500">Kenya Power →</span></div>
+        <div class="cat"><span style="color:#17A673">●</span><span style="flex:1">Meals &amp; entertainment</span><span style="font-size:12px;color:#9A978F;font-weight:500">Java House →</span></div>
+        <div class="cat" style="border-bottom:none"><span style="color:#7C53D9">●</span><span style="flex:1">Office supplies</span><span style="font-size:12px;color:#9A978F;font-weight:500">Text Book Centre →</span></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isBilling }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="max-width:620px">
+        <div style="font-size:16px;font-weight:700;margin-bottom:16px">Billing &amp; subscription</div>
+        <div style="background:#141413;color:#fff;border-radius:14px;padding:18px;display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-size:12px;color:#9A978F">Current plan</div><div style="font-size:20px;font-weight:800;margin-top:3px">Slipp Pro</div><div style="font-size:12.5px;color:#9A978F;margin-top:2px">Unlimited receipts · QuickBooks sync</div></div>
+          <div style="text-align:right"><div style="font-size:22px;font-weight:800">KSh 1,500<span style="font-size:13px;color:#9A978F">/mo</span></div><div style="font-size:11.5px;color:#9A978F">Renews 1 Jan 2027</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px;border:1px solid #EDEBE6;border-radius:12px">
+          <div style="width:38px;height:38px;border-radius:9px;background:#E3F5EC;display:flex;align-items:center;justify-content:center;font-weight:800;color:#17A673;font-size:12px">M-P</div>
+          <div style="flex:1"><div style="font-size:13.5px;font-weight:600">M-Pesa · 0712 ••• 345</div><div style="font-size:11.5px;color:#9A978F">Auto-billed monthly</div></div>
+          <span style="color:#F2641E;font-weight:700;font-size:13px;cursor:pointer">Change</span>
+        </div>
+        <div style="margin-top:16px;font-size:13px;color:#9A978F">Invoices: <span style="color:#F2641E;font-weight:600">Nov 2026</span> · <span style="color:#F2641E;font-weight:600">Oct 2026</span> · <span style="color:#F2641E;font-weight:600">Sep 2026</span></div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={tab:0}; }
+  renderVals(){
+    const t=this.state.tab;
+    return {
+      t0:()=>this.setState({tab:0}), t1:()=>this.setState({tab:1}), t2:()=>this.setState({tab:2}),
+      c0:t===0?'on':'', c1:t===1?'on':'', c2:t===2?'on':'',
+      isProfile:t===0, isCats:t===1, isBilling:t===2
+    };
+  }
+}
+</script>
+</body>
+</html>

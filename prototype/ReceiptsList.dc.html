@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Receipts</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+input{font-family:inherit}
+.flt{white-space:nowrap;border:1.5px solid #E8E6E1;background:#fff;color:#4B4842;border-radius:20px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer}
+.flt.on{background:#141413;color:#fff;border-color:#141413}
+.nav{display:flex;align-items:center;justify-content:space-around;padding:8px 10px 14px;background:#fff;border-top:1px solid #EDEBE6}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#9A978F;font-weight:600}
+.on2{color:#141413}
+.item{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid #EDEBE6;border-radius:14px}
+.th{width:44px;height:52px;border-radius:8px;background:#EDE9E3;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#B4AFA6;font-size:8px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F5F2;color:#141413;display:flex;flex-direction:column;overflow:hidden">
+
+  <div style="padding:18px 20px 8px;background:#fff">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-size:20px;font-weight:800">Receipts</div>
+      <div style="font-size:11px;color:#9A978F">48 total · <span style="color:#C98A1E;font-weight:700">3 unsynced</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:9px;background:#F4F3F0;border-radius:11px;padding:10px 12px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#9A978F" stroke-width="1.8"></circle><path d="m20 20-3.5-3.5" stroke="#9A978F" stroke-width="1.8" stroke-linecap="round"></path></svg>
+      <input placeholder="Search merchant, amount, PIN…" style="border:none;background:transparent;outline:none;font-size:13.5px;width:100%" value="">
+    </div>
+  </div>
+
+  <div style="padding:10px 20px;background:#fff;border-bottom:1px solid #EDEBE6;display:flex;gap:8px;overflow-x:auto">
+    <button onClick="{{ f0 }}" class="flt {{c0}}">All</button>
+    <button onClick="{{ f1 }}" class="flt {{c1}}">Unsynced</button>
+    <button onClick="{{ f2 }}" class="flt {{c2}}">Tax invoices</button>
+    <button class="flt">Date ▾</button>
+    <button class="flt">Category ▾</button>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:14px 20px 16px;display:flex;flex-direction:column;gap:10px">
+    <div style="font-size:11px;font-weight:700;color:#9A978F">TODAY</div>
+    <a href="ReceiptDetail.dc.html"><div class="item">
+      <div class="th">Naivas</div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:700">Naivas Supermarket</div><div style="font-size:11.5px;color:#9A978F">Groceries · M-Pesa · 14:32</div></div>
+      <div style="text-align:right"><div style="font-size:14px;font-weight:800">KSh 4,250</div><div style="font-size:10px;color:#17A673;font-weight:600">● Synced</div></div>
+    </div></a>
+    <a href="ReceiptDetail.dc.html"><div class="item">
+      <div class="th">Total</div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:700">Total Energies</div><div style="font-size:11.5px;color:#9A978F">Fuel · Card · 11:05</div></div>
+      <div style="text-align:right"><div style="font-size:14px;font-weight:800">KSh 3,000</div><div style="font-size:10px;color:#C98A1E;font-weight:600">● Will sync</div></div>
+    </div></a>
+
+    <div style="font-size:11px;font-weight:700;color:#9A978F;margin-top:4px">YESTERDAY</div>
+    <a href="ReceiptDetail.dc.html"><div class="item">
+      <div class="th">TBC</div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:700">Text Book Centre</div><div style="font-size:11.5px;color:#9A978F">Office · M-Pesa</div></div>
+      <div style="text-align:right"><div style="font-size:14px;font-weight:800">KSh 1,180</div><div style="font-size:10px;color:#17A673;font-weight:600">● Synced</div></div>
+    </div></a>
+    <a href="ReceiptDetail.dc.html"><div class="item">
+      <div class="th">KPLC</div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:700">Kenya Power</div><div style="font-size:11.5px;color:#9A978F">Utilities · Bank</div></div>
+      <div style="text-align:right"><div style="font-size:14px;font-weight:800">KSh 8,640</div><div style="font-size:10px;color:#C98A1E;font-weight:600">● Will sync</div></div>
+    </div></a>
+    <a href="ReceiptDetail.dc.html"><div class="item">
+      <div class="th">Java</div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:700">Java House</div><div style="font-size:11.5px;color:#9A978F">Meals · Card</div></div>
+      <div style="text-align:right"><div style="font-size:14px;font-weight:800">KSh 1,560</div><div style="font-size:10px;color:#17A673;font-weight:600">● Synced</div></div>
+    </div></a>
+  </div>
+
+  <nav class="nav">
+    <a href="Home.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v9h12v-9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></svg>Home</a>
+    <a href="ReceiptsList.dc.html" class="on2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6"></path></svg>Receipts</a>
+    <a href="Camera.dc.html" aria-label="Capture"><div style="width:48px;height:48px;border-radius:16px;background:#F2641E;display:flex;align-items:center;justify-content:center;margin-top:-12px;box-shadow:0 6px 16px rgba(242,100,30,.4)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"></path></svg></div></a>
+    <a href="Dashboard.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V9M9 19V5M14 19v-7M19 19v-11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Insights</a>
+    <a href="Settings.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>Settings</a>
+  </nav>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={f:0}; }
+  renderVals(){
+    const f=this.state.f;
+    return { f0:()=>this.setState({f:0}), f1:()=>this.setState({f:1}), f2:()=>this.setState({f:2}),
+      c0:f===0?'on':'', c1:f===1?'on':'', c2:f===2?'on':'' };
+  }
+}
+</script>
+</body>
+</html>

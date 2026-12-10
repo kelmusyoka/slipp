@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Slipp",
+    "slug": "slipp",
+    "scheme": "slipp",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "splash": { "backgroundColor": "#F6F5F2" },
+    "assetBundlePatterns": ["**/*"],
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.slipp.app" },
+    "android": {
+      "package": "com.slipp.app",
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE"]
+    },
+    "plugins": [
+      "expo-router",
+      ["expo-camera", { "cameraPermission": "Slipp uses the camera to capture receipts." }],
+      ["expo-image-picker", { "photosPermission": "Slipp needs photo access to import receipts." }]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}

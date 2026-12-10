@@ -1,0 +1,10 @@
+# Minimal Supabase CLI config. Run `supabase link` then `supabase db push` to apply migrations,
+# or paste supabase/migrations/0001_init.sql into the SQL editor.
+project_id = "slipp"
+
+[db]
+major_version = 15
+
+[storage]
+enabled = true
+# Create a private bucket named "receipts" for receipt images.

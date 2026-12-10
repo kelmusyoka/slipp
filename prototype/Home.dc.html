@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Home</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.rc{min-width:96px;background:#fff;border:1px solid #EDEBE6;border-radius:14px;overflow:hidden;flex-shrink:0}
+.nav{display:flex;align-items:center;justify-content:space-around;padding:8px 10px 14px;background:#fff;border-top:1px solid #EDEBE6}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#9A978F;font-weight:600}
+.on{color:#141413}
+@keyframes dcFill{from{stroke-dashoffset:314}to{stroke-dashoffset:56.5}}
+.gauge-arc{animation:dcFill 1.4s cubic-bezier(.2,.7,.2,1) both}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F5F2;color:#141413;display:flex;flex-direction:column;overflow:hidden">
+
+  <div style="padding:20px 22px 6px;display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <div style="font-size:13px;color:#9A978F">Habari, Amina 👋</div>
+      <div style="font-size:20px;font-weight:800;letter-spacing:-.3px">Duka Labs Ltd</div>
+    </div>
+    <a href="Settings.dc.html"><div style="width:40px;height:40px;border-radius:50%;background:#141413;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">AM</div></a>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:10px 22px 16px">
+
+    <div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #EDEBE6;border-radius:12px;padding:11px 13px;margin-bottom:14px">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#9A978F" stroke-width="1.8"></circle><path d="m20 20-3.5-3.5" stroke="#9A978F" stroke-width="1.8" stroke-linecap="round"></path></svg>
+      <input aria-label="Search receipts" placeholder="Search vendors, categories or amounts" style="border:none;outline:none;background:transparent;font-size:13.5px;width:100%;color:#141413">
+    </div>
+
+    <a href="Integrations.dc.html">
+      <div style="display:flex;align-items:center;gap:11px;background:#FFF7F1;border:1px solid #F7D9C2;border-radius:13px;padding:11px 13px;margin-bottom:16px">
+        <div style="width:32px;height:32px;border-radius:9px;background:#F2641E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">3</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:700">3 receipts waiting to sync</div><div style="font-size:11.5px;color:#B07A4E">Tap to review QuickBooks connection</div></div>
+        <span style="color:#C98A5B">›</span>
+      </div>
+    </a>
+
+    <a href="Camera.dc.html">
+      <div style="background:#141413;border-radius:20px;padding:22px;color:#fff;position:relative;overflow:hidden;margin-bottom:18px">
+        <div style="position:absolute;top:-40px;right:-30px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#F2641E 0%,rgba(242,100,30,0) 70%);opacity:.6"></div>
+        <div style="width:58px;height:58px;border-radius:17px;background:#F2641E;display:flex;align-items:center;justify-content:center;margin-bottom:14px">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.2-1.6A2 2 0 0 1 11 3.6h2a2 2 0 0 1 1.8.8L16 6h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z" stroke="#fff" stroke-width="1.6"></path><circle cx="12" cy="12.5" r="3.4" stroke="#fff" stroke-width="1.6"></circle></svg>
+        </div>
+        <div style="font-size:19px;font-weight:800;position:relative">Capture a receipt</div>
+        <div style="font-size:13px;color:#B9B8B3;margin-top:3px;position:relative">Snap a tax invoice or import a PDF</div>
+      </div>
+    </a>
+
+    <a href="Dashboard.dc.html" style="height: auto">
+      <div style="background:#141413;border-radius:18px;padding:15px;color:#fff;position:relative;overflow:hidden;margin-bottom:18px;display:flex;align-items:center;gap:15px">
+        <div style="position:absolute;top:-40px;right:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(242,100,30,.45) 0,rgba(242,100,30,0) 70%)"></div>
+        <div style="position:relative;width:76px;height:76px;flex-shrink:0">
+          <svg width="76" height="76" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"></circle>
+            <circle class="gauge-arc" cx="60" cy="60" r="50" fill="none" stroke="#2FBF84" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="56.5" transform="rotate(-90 60 60)"></circle>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800">82</div>
+        </div>
+        <div style="flex:1;position:relative">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:14px;font-weight:700">Financial health</span><span style="font-size:10px;font-weight:700;color:#2FBF84;background:rgba(47,191,132,.16);padding:2px 8px;border-radius:20px">Healthy</span></div>
+          <div style="font-size:12px;color:#B9B8B3;margin-top:5px;line-height:1.4">Under budget · VAT compliant. <b style="color:#fff">+6 pts</b> this month.</div>
+        </div>
+        <span style="color:#6B6862;position:relative">›</span>
+      </div>
+    </a>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div style="font-size:15px;font-weight:700">Recent receipts</div>
+      <a href="ReceiptsList.dc.html" style="font-size:12.5px;color:#F2641E;font-weight:600">See all</a>
+    </div>
+    <div style="display:flex;gap:11px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px">
+      <a href="ReceiptDetail.dc.html" class="rc">
+        <div style="height:66px;background:#EDE9E3;display:flex;align-items:center;justify-content:center;color:#B4AFA6;font-size:11px">Naivas</div>
+        <div style="padding:7px 8px"><div style="font-size:12px;font-weight:700">KSh 4,250</div><div style="font-size:10px;color:#17A673;font-weight:600">● Synced</div></div>
+      </a>
+      <a href="ReceiptDetail.dc.html" class="rc">
+        <div style="height:66px;background:#EDE9E3;display:flex;align-items:center;justify-content:center;color:#B4AFA6;font-size:11px">Total</div>
+        <div style="padding:7px 8px"><div style="font-size:12px;font-weight:700">KSh 3,000</div><div style="font-size:10px;color:#C98A1E;font-weight:600">● Will sync</div></div>
+      </a>
+      <a href="ReceiptDetail.dc.html" class="rc">
+        <div style="height:66px;background:#EDE9E3;display:flex;align-items:center;justify-content:center;color:#B4AFA6;font-size:11px">Text Book</div>
+        <div style="padding:7px 8px"><div style="font-size:12px;font-weight:700">KSh 1,180</div><div style="font-size:10px;color:#17A673;font-weight:600">● Synced</div></div>
+      </a>
+      <div class="rc" style="display:flex;align-items:center;justify-content:center;color:#B4AFA6;font-size:11px;min-height:112px">+ more</div>
+    </div>
+
+    <div style="display:flex;gap:11px">
+      <a href="Dashboard.dc.html" style="flex:1">
+        <div style="background:#fff;border:1px solid #EDEBE6;border-radius:14px;padding:13px">
+          <div style="font-size:11px;color:#9A978F;font-weight:600">THIS MONTH</div>
+          <div style="font-size:18px;font-weight:800;margin-top:3px">KSh 86,400</div>
+          <div style="font-size:11px;color:#17A673;font-weight:600;margin-top:2px">72% of budget</div>
+        </div>
+      </a>
+      <a href="Dashboard.dc.html" style="flex:1">
+        <div style="background:#fff;border:1px solid #EDEBE6;border-radius:14px;padding:13px">
+          <div style="font-size:11px;color:#9A978F;font-weight:600">VAT RECLAIMABLE</div>
+          <div style="font-size:18px;font-weight:800;margin-top:3px">KSh 11,904</div>
+          <div style="font-size:11px;color:#9A978F;margin-top:2px">14 tax invoices</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="Home.dc.html" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v9h12v-9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></svg>Home</a>
+    <a href="ReceiptsList.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6"></path></svg>Receipts</a>
+    <a href="Camera.dc.html" aria-label="Capture"><div style="width:48px;height:48px;border-radius:16px;background:#F2641E;display:flex;align-items:center;justify-content:center;margin-top:-12px;box-shadow:0 6px 16px rgba(242,100,30,.4)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"></path></svg></div></a>
+    <a href="Dashboard.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V9M9 19V5M14 19v-7M19 19v-11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Insights</a>
+    <a href="Settings.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>Settings</a>
+  </nav>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

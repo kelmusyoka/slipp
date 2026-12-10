@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Capture</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);color:#fff;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:600;border:none;cursor:pointer}
+.chip.act{background:#F2641E}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0C0C0B;color:#fff;display:flex;flex-direction:column;overflow:hidden;position:relative">
+
+  <div style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;z-index:2">
+    <a href="Home.dc.html" aria-label="Close"><div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:18px">✕</div></a>
+    <div style="font-size:13px;font-weight:600;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:20px">Page 1 of 1</div>
+    <button class="chip {{flashCls}}" onClick="{{ toggleFlash }}" aria-label="Toggle flash">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 3 5 13h5l-1 8 8-10h-5l1-8Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"></path></svg>{{flashLabel}}
+    </button>
+  </div>
+
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;padding:12px">
+    <div style="position:absolute;inset:14px;background:repeating-linear-gradient(135deg,#1A1A18 0 14px,#161615 14px 28px);border-radius:14px"></div>
+    <div style="position:relative;width:250px;height:360px;background:#F3F1EC;border-radius:6px;transform:rotate(-2deg);padding:16px;box-sizing:border-box;color:#2A2A28;box-shadow:0 20px 40px rgba(0,0,0,.5)">
+      <div style="font-size:13px;font-weight:800">NAIVAS SUPERMARKET</div>
+      <div style="font-size:9px;color:#777">PIN: P051987654Z · TAX INVOICE</div>
+      <div style="height:1px;background:#D8D4CC;margin:8px 0"></div>
+      <div style="font-size:9px;line-height:1.7;color:#555">Maize Flour 2kg&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;340.00<br>Cooking Oil 1L&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;520.00<br>Milk 500ml x6&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;390.00<br>Detergent&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;680.00</div>
+      <div style="height:1px;background:#D8D4CC;margin:8px 0"></div>
+      <div style="font-size:10px;font-weight:700">VAT 16% &nbsp;&nbsp; 586.00<br>TOTAL &nbsp;&nbsp;&nbsp;&nbsp; KSh 4,250</div>
+      <div style="font-size:8px;color:#888;margin-top:6px">ETIMS: 0240081234000045</div>
+    </div>
+    <!-- edge-detection frame -->
+    <div style="position:absolute;width:258px;height:368px;transform:rotate(-2deg)">
+      <span style="position:absolute;top:0;left:0;width:26px;height:26px;border-top:3px solid #F2641E;border-left:3px solid #F2641E;border-radius:4px 0 0 0"></span>
+      <span style="position:absolute;top:0;right:0;width:26px;height:26px;border-top:3px solid #F2641E;border-right:3px solid #F2641E;border-radius:0 4px 0 0"></span>
+      <span style="position:absolute;bottom:0;left:0;width:26px;height:26px;border-bottom:3px solid #F2641E;border-left:3px solid #F2641E;border-radius:0 0 0 4px"></span>
+      <span style="position:absolute;bottom:0;right:0;width:26px;height:26px;border-bottom:3px solid #F2641E;border-right:3px solid #F2641E;border-radius:0 0 4px 0"></span>
+    </div>
+    <div style="position:absolute;bottom:26px;background:rgba(242,100,30,.92);padding:6px 13px;border-radius:20px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12l4 4 10-10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>Edges detected · hold steady
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:center;gap:10px;padding:0 20px 14px">
+    <button class="chip" onClick="{{ noop }}" style="cursor:pointer">⟲ Retake</button>
+    <button class="chip" onClick="{{ noop }}" style="cursor:pointer">⧉ Multi-page</button>
+    <button class="chip" onClick="{{ noop }}" style="cursor:pointer">⤢ Auto-crop</button>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:0 36px 34px">
+    <a href="Review.dc.html" aria-label="Import from gallery or PDF">
+      <div style="width:50px;height:50px;border-radius:13px;background:rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8px;gap:2px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke="#fff" stroke-width="1.6"></rect><circle cx="9" cy="9" r="1.6" fill="#fff"></circle><path d="m5 17 4-4 4 3 3-3 3 3" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"></path></svg>PDF</div>
+    </a>
+    <a href="Processing.dc.html" aria-label="Capture receipt">
+      <div style="width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center">
+        <div style="width:56px;height:56px;border-radius:50%;background:#F2641E"></div>
+      </div>
+    </a>
+    <a href="Review.dc.html" aria-label="Enter manually">
+      <div style="width:50px;height:50px;border-radius:13px;background:rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8px;gap:2px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16M6 16l9-9 3 3-9 9H6v-3Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"></path></svg>Manual</div>
+    </a>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { flash:false }; }
+  renderVals(){
+    return {
+      toggleFlash:()=>this.setState({flash:!this.state.flash}),
+      flashCls: this.state.flash ? 'act' : '',
+      flashLabel: this.state.flash ? 'On' : 'Auto',
+      noop:()=>{}
+    };
+  }
+}
+</script>
+</body>
+</html>

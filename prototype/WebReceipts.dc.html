@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Receipts</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+input{font-family:inherit}
+.sb a{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:11px;font-size:14px;font-weight:600;color:#9A978F}
+.sb a.on{background:#fff;color:#141413;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card{background:#fff;border:1px solid #EDEBE6;border-radius:18px}
+.flt{border:1.5px solid #E8E6E1;background:#fff;color:#4B4842;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.flt.on{background:#141413;color:#fff;border-color:#141413}
+.th{width:40px;height:50px;border-radius:7px;background:#EDE9E3;display:flex;align-items:center;justify-content:center;color:#B4AFA6;font-size:8px;flex-shrink:0}
+th{text-align:left;font-size:11.5px;color:#9A978F;font-weight:700;padding:0 14px 12px;letter-spacing:.3px}
+td{padding:12px 14px;font-size:13.5px;border-top:1px solid #F0EEE9;vertical-align:middle}
+tr:hover td{background:#FBFAF8}
+</style>
+</helmet>
+<div style="min-height:1500px;background:#F6F5F2;color:#141413;display:flex;flex-wrap:wrap">
+
+  <aside class="sb" style="flex:0 0 232px;min-width:200px;background:#F0EEE9;padding:22px 16px;display:flex;flex-direction:column;gap:5px;border-right:1px solid #E7E4DE">
+    <div style="display:flex;align-items:center;gap:10px;padding:4px 10px 20px">
+      <div style="width:34px;height:34px;border-radius:10px;background:#F2641E;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <span style="font-size:20px;font-weight:800">Slipp</span>
+    </div>
+    <a href="WebOverview.dc.html">◱ Overview</a>
+    <a href="WebAnalytics.dc.html">◴ Analytics</a>
+    <a href="WebBudgets.dc.html">◷ Budgets</a>
+    <a href="WebReceipts.dc.html" class="on">🧾 Receipts</a>
+    <a href="WebVAT.dc.html">% VAT / Tax</a>
+    <a href="WebReports.dc.html">⤓ Reports</a>
+    <a href="WebIntegrations.dc.html">⇄ Integrations</a>
+    <a href="WebSettings.dc.html">⚙ Settings</a>
+  </aside>
+
+  <main style="flex:999 1 620px;min-width:0;padding:26px 34px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+      <div><div style="font-size:13px;color:#9A978F">86 receipts · 3 unsynced</div><div style="font-size:26px;font-weight:800;letter-spacing:-.4px">Receipts</div></div>
+      <div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #E8E6E1;border-radius:11px;padding:9px 13px;min-width:280px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#9A978F" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="#9A978F" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input placeholder="Search merchant, amount, PIN, ETIMS no.…" style="border:none;outline:none;font-size:13.5px;width:100%" value="">
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px">
+      <button onClick="{{ f0 }}" class="flt {{c0}}">All</button>
+      <button onClick="{{ f1 }}" class="flt {{c1}}">Tax invoices only</button>
+      <button onClick="{{ f2 }}" class="flt {{c2}}">Unsynced</button>
+      <button class="flt">Category ▾</button>
+      <button class="flt">Date range ▾</button>
+      <div style="margin-left:auto"><a href="WebReports.dc.html"><div class="flt">⤓ Export</div></a></div>
+    </div>
+
+    <div class="card" style="padding:18px 6px 6px">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr><th style="padding-left:18px">RECEIPT</th><th>DATE</th><th>CATEGORY</th><th>VAT</th><th>TYPE</th><th style="text-align:right">TOTAL</th><th style="text-align:right;padding-right:18px">SYNC</th></tr></thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+            <tr>
+              <td style="padding-left:18px"><div style="display:flex;align-items:center;gap:11px"><div class="th">{{r.ab}}</div><div><div style="font-weight:600">{{r.name}}</div><div style="font-size:11px;color:#9A978F">{{r.sub}}</div></div></div></td>
+              <td style="color:#6B7280">{{r.date}}</td>
+              <td><span style="color:{{r.cColor}}">●</span> {{r.cat}}</td>
+              <td style="color:#6B7280">{{r.vat}}</td>
+              <td><span style="font-size:10px;font-weight:700;color:{{r.typeFg}};background:{{r.typeBg}};padding:3px 8px;border-radius:20px">{{r.typeLabel}}</span></td>
+              <td style="text-align:right;font-weight:800">{{r.total}}</td>
+              <td style="text-align:right;padding-right:18px"><span style="font-size:11px;font-weight:700;color:{{r.syncColor}}">● {{r.syncLabel}}</span></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px;color:#9A978F">
+      <span>Showing 1–7 of 86</span>
+      <div style="display:flex;gap:7px"><span class="flt">‹ Prev</span><span class="flt" style="background:#141413;color:#fff;border-color:#141413">1</span><span class="flt">2</span><span class="flt">3</span><span class="flt">Next ›</span></div>
+    </div>
+  </main>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={f:0}; }
+  tag(kind){ return kind; }
+  renderVals(){
+    const f=this.state.f;
+    const tax='<span>TAX</span>';
+    const data=[
+      ['NA','Naivas Supermarket','INV-0092418','09 Dec','Groceries','#F2641E','KSh 586','tax','KSh 4,250','synced'],
+      ['TE','Total Energies','RCPT-55210','09 Dec','Fuel','#2F6BD6','KSh 414','tax','KSh 3,000','pending'],
+      ['KP','Kenya Power','KPLC-88123','08 Dec','Utilities','#B5760B','KSh 1,191','tax','KSh 8,640','pending'],
+      ['TB','Text Book Centre','INV-7781','08 Dec','Office','#7C53D9','KSh 163','tax','KSh 1,180','synced'],
+      ['JH','Java House','—','07 Dec','Meals','#17A673','—','receipt','KSh 1,560','synced'],
+      ['SA','Safaricom','INV-33021','06 Dec','Airtime','#D14D6B','KSh 138','tax','KSh 1,000','synced'],
+      ['CB','Chandarana','RCPT-9910','05 Dec','Groceries','#F2641E','KSh 324','receipt','KSh 2,350','synced']
+    ];
+    const rows=data.map(d=>{
+      const tax=d[7]==='tax';
+      const synced=d[9]==='synced';
+      return {
+        ab:d[0], name:d[1], sub:'PIN · '+d[2], date:d[3], cat:d[4], cColor:d[5], vat:d[6], total:d[8],
+        typeLabel: tax?'TAX INVOICE':'RECEIPT',
+        typeFg: tax?'#17A673':'#9A4A17',
+        typeBg: tax?'#E3F5EC':'#FDEFCF',
+        syncLabel: synced?'Synced':'Will sync',
+        syncColor: synced?'#17A673':'#C98A1E'
+      };
+    });
+    return { rows,
+      f0:()=>this.setState({f:0}), f1:()=>this.setState({f:1}), f2:()=>this.setState({f:2}),
+      c0:f===0?'on':'', c1:f===1?'on':'', c2:f===2?'on':'' };
+  }
+}
+</script>
+</body>
+</html>

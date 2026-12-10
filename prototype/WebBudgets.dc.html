@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Budgets</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.sb a{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:11px;font-size:14px;font-weight:600;color:#9A978F}
+.sb a.on{background:#fff;color:#141413;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card{background:#fff;border:1px solid #EDEBE6;border-radius:18px;padding:20px}
+.bar{transition:width .9s ease}
+</style>
+</helmet>
+<div style="min-height:1500px;background:#F6F5F2;color:#141413;display:flex;flex-wrap:wrap">
+
+  <aside class="sb" style="flex:0 0 232px;min-width:200px;background:#F0EEE9;padding:22px 16px;display:flex;flex-direction:column;gap:5px;border-right:1px solid #E7E4DE">
+    <div style="display:flex;align-items:center;gap:10px;padding:4px 10px 20px">
+      <div style="width:34px;height:34px;border-radius:10px;background:#F2641E;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <span style="font-size:20px;font-weight:800">Slipp</span>
+    </div>
+    <a href="WebOverview.dc.html">◱ Overview</a>
+    <a href="WebAnalytics.dc.html">◴ Analytics</a>
+    <a href="WebBudgets.dc.html" class="on">◷ Budgets</a>
+    <a href="WebReceipts.dc.html">🧾 Receipts</a>
+    <a href="WebVAT.dc.html">% VAT / Tax</a>
+    <a href="WebReports.dc.html">⤓ Reports</a>
+    <a href="WebIntegrations.dc.html">⇄ Integrations</a>
+    <a href="WebSettings.dc.html">⚙ Settings</a>
+  </aside>
+
+  <main style="flex:999 1 620px;min-width:0;padding:26px 34px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+      <div><div style="font-size:13px;color:#9A978F">December 2026</div><div style="font-size:26px;font-weight:800;letter-spacing:-.4px">Budgets</div></div>
+      <div style="background:#F2641E;color:#fff;border-radius:11px;padding:11px 17px;font-size:14px;font-weight:700;cursor:pointer">+ Create budget</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="card" style="background:#141413;color:#fff">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;color:#9A978F">Total monthly budget</span><span style="font-size:13px;color:#9A978F">72% used</span></div>
+        <div style="font-size:30px;font-weight:800;margin:6px 0 14px">KSh 86,400 <span style="font-size:16px;color:#6B6862;font-weight:600">/ 120,000</span></div>
+        <div style="height:11px;background:rgba(255,255,255,.14);border-radius:6px;overflow:hidden"><div class="bar" style="width:{{totalW}};height:100%;background:#F2641E;border-radius:6px"></div></div>
+        <div style="font-size:13px;color:#2FBF84;margin-top:11px;font-weight:600">KSh 33,600 remaining · 21 days left</div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center;background:#FDECEC;border-color:#F3C3C3">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" stroke="#C0392B" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v5M12 17h.01" stroke="#C0392B" stroke-width="1.8" stroke-linecap="round"/></svg><span style="font-size:15px;font-weight:800;color:#9B2C22">1 category over budget</span></div>
+        <div style="font-size:13.5px;color:#9B2C22;line-height:1.5">Fuel &amp; transport is <b>KSh 2,300 over</b> its KSh 25,000 cap. Email &amp; push alerts sent.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;margin-bottom:18px">Category budgets</div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+        <div style="display:flex;align-items:center;gap:18px;padding:13px 0;border-bottom:1px solid #F0EEE9">
+          <div style="flex:0 0 170px;font-size:14px;font-weight:600"><span style="color:{{r.color}}">●</span> {{r.name}}</div>
+          <div style="flex:1;min-width:0"><div style="height:10px;background:#F0EEE9;border-radius:5px;overflow:hidden"><div class="bar" style="width:{{r.w}};height:100%;background:{{r.bar}};border-radius:5px"></div></div></div>
+          <div style="flex:0 0 190px;text-align:right;font-size:13.5px"><b>{{r.spent}}</b> <span style="color:#9A978F">/ {{r.cap}}</span></div>
+          <div style="flex:0 0 120px;text-align:right;font-size:12.5px;font-weight:600;color:{{r.stColor}}">{{r.status}}</div>
+          <div style="flex:0 0 40px;text-align:right;color:#B4AFA6;cursor:pointer">✎</div>
+        </div>
+      </sc-for>
+      <div style="padding:14px 0 2px;color:#F2641E;font-weight:600;font-size:13.5px;cursor:pointer">+ Add a category budget</div>
+    </div>
+  </main>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={mounted:false}; }
+  componentDidMount(){ this._t=setTimeout(()=>this.setState({mounted:true}),60); }
+  componentWillUnmount(){ clearTimeout(this._t); }
+  renderVals(){
+    const mt=this.state.mounted;
+    const data=[
+      ['Groceries','#F2641E','#F2641E','KSh 26,900','KSh 35,000','77%','KSh 8,100 left','#17A673'],
+      ['Fuel & transport','#2F6BD6','#C0392B','KSh 27,300','KSh 25,000','100%','Over KSh 2,300','#C0392B'],
+      ['Utilities','#B5760B','#B5760B','KSh 14,700','KSh 20,000','74%','KSh 5,300 left','#17A673'],
+      ['Meals','#17A673','#17A673','KSh 11,500','KSh 15,000','77%','KSh 3,500 left','#17A673'],
+      ['Office supplies','#7C53D9','#7C53D9','KSh 6,000','KSh 10,000','60%','KSh 4,000 left','#17A673']
+    ];
+    const rows=data.map(d=>({name:d[0],color:d[1],bar:d[2],spent:d[3],cap:d[4],w:mt?d[5]:'0%',status:d[6],stColor:d[7]}));
+    return { rows, totalW: mt?'72%':'0%' };
+  }
+}
+</script>
+</body>
+</html>

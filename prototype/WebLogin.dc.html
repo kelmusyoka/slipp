@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Sign in</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+input{font-family:inherit}
+.fld{border:1.5px solid #E8E6E1;border-radius:11px;padding:13px 14px;font-size:14.5px;width:100%;box-sizing:border-box}
+</style>
+</helmet>
+<div style="min-height:1500px;background:#F6F5F2;display:flex;flex-wrap:wrap">
+
+  <div style="flex:1 1 520px;min-width:0;background:#141413;color:#fff;padding:72px 64px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center">
+    <div style="position:absolute;top:-80px;right:-60px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(242,100,30,.55) 0,rgba(242,100,30,0) 70%)"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:40px;position:relative">
+      <div style="width:46px;height:46px;border-radius:13px;background:#F2641E;display:flex;align-items:center;justify-content:center">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 9h7M7.5 12.5h7M7.5 16h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <span style="font-size:27px;font-weight:800">Slipp</span>
+    </div>
+    <h1 style="font-size:46px;line-height:1.08;font-weight:800;letter-spacing:-1.5px;margin:0;position:relative">Your receipts,<br>already filed.</h1>
+    <p style="font-size:17px;color:#B9B8B3;margin:22px 0 0;max-width:430px;line-height:1.55;position:relative">Every tax invoice read, categorised and reconciled against your budgets and VAT — synced to QuickBooks in seconds.</p>
+    <div style="display:flex;gap:40px;margin-top:48px;position:relative">
+      <div><div style="font-size:30px;font-weight:800">16%</div><div style="font-size:13px;color:#9A978F">VAT tracked</div></div>
+      <div><div style="font-size:30px;font-weight:800">4.9★</div><div style="font-size:13px;color:#9A978F">Play Store</div></div>
+      <div><div style="font-size:30px;font-weight:800">ETIMS</div><div style="font-size:13px;color:#9A978F">compliant</div></div>
+    </div>
+  </div>
+
+  <div style="flex:1 1 520px;min-width:0;display:flex;align-items:center;justify-content:center;padding:64px">
+    <div style="width:100%;max-width:400px">
+      <div style="font-size:26px;font-weight:800;letter-spacing:-.4px">Sign in to your dashboard</div>
+      <div style="font-size:14px;color:#9A978F;margin:6px 0 30px">Welcome back to Duka Labs Ltd</div>
+
+      <label style="font-size:12.5px;font-weight:600;color:#6B7280;display:block;margin-bottom:7px">Work email</label>
+      <input class="fld" value="amina@dukalabs.co.ke" style="margin-bottom:18px">
+      <label style="font-size:12.5px;font-weight:600;color:#6B7280;display:block;margin-bottom:7px">Password</label>
+      <input class="fld" type="password" value="password" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;font-size:13px">
+        <label style="color:#6B7280;display:flex;align-items:center;gap:7px"><input type="checkbox" checked> Keep me signed in</label>
+        <span style="color:#F2641E;font-weight:600">Forgot?</span>
+      </div>
+      <a href="WebOverview.dc.html"><div style="background:#F2641E;color:#fff;text-align:center;padding:15px;border-radius:12px;font-size:15px;font-weight:700">Sign in</div></a>
+      <div style="text-align:center;font-size:13.5px;color:#9A978F;margin-top:18px">New to Slipp? <span style="color:#F2641E;font-weight:600">Create a business account</span></div>
+    </div>
+  </div>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":1500}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>
