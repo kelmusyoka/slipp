@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Settings</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.grp{background:#fff;border:1px solid #EDEBE6;border-radius:15px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #F0EEE9}
+.item:last-child{border-bottom:none}
+.ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.nav{display:flex;align-items:center;justify-content:space-around;padding:8px 10px 14px;background:#fff;border-top:1px solid #EDEBE6}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#9A978F;font-weight:600}
+.on2{color:#141413}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F5F2;color:#141413;display:flex;flex-direction:column;overflow:hidden">
+
+  <div style="padding:18px 20px 10px;background:#fff"><div style="font-size:20px;font-weight:800">Settings</div></div>
+
+  <div style="flex:1;overflow-y:auto;padding:14px 20px 16px;display:flex;flex-direction:column;gap:14px">
+
+    <div style="background:#141413;color:#fff;border-radius:15px;padding:15px;display:flex;align-items:center;gap:13px">
+      <div style="width:46px;height:46px;border-radius:50%;background:#F2641E;display:flex;align-items:center;justify-content:center;font-weight:800">AM</div>
+      <div style="flex:1"><div style="font-size:15px;font-weight:700">Amina Mwangi</div><div style="font-size:11.5px;color:#9A978F">Duka Labs Ltd · PIN P051234567X</div></div>
+      <span style="font-size:10px;font-weight:700;background:rgba(242,100,30,.2);color:#F2641E;padding:4px 9px;border-radius:20px">PRO</span>
+    </div>
+
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#9A978F;margin:0 2px 7px">BUSINESS</div>
+      <div class="grp">
+        <a href="ProfileSetup.dc.html"><div class="item"><span class="ic" style="background:#FFF0E6">🏢</span><div style="flex:1"><div style="font-size:14px;font-weight:600">Business profile</div><div style="font-size:11px;color:#9A978F">Name, KRA PIN, VAT status</div></div><span style="color:#C4BFB6">›</span></div></a>
+        <div class="item"><span class="ic" style="background:#E7F0FF">🏷️</span><div style="flex:1"><div style="font-size:14px;font-weight:600">Categories &amp; rules</div><div style="font-size:11px;color:#9A978F">Auto-categorise by merchant</div></div><span style="color:#C4BFB6">›</span></div>
+        <div class="item"><span class="ic" style="background:#E3F5EC">💱</span><div style="flex:1"><div style="font-size:14px;font-weight:600">Currency &amp; tax</div><div style="font-size:11px;color:#9A978F">KES · VAT 16% default</div></div><span style="color:#C4BFB6">›</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#9A978F;margin:0 2px 7px">APP</div>
+      <div class="grp">
+        <div class="item"><span class="ic" style="background:#FDEFCF">🔔</span><div style="flex:1"><div style="font-size:14px;font-weight:600">Notifications</div><div style="font-size:11px;color:#9A978F">Budget alerts, sync failures</div></div>
+          <div style="width:40px;height:23px;border-radius:12px;background:#F2641E;position:relative"><div style="position:absolute;top:2px;right:2px;width:19px;height:19px;border-radius:50%;background:#fff"></div></div></div>
+        <a href="Integrations.dc.html"><div class="item"><span class="ic" style="background:#EDE7FF">🔗</span><div style="flex:1"><div style="font-size:14px;font-weight:600">Integrations</div><div style="font-size:11px;color:#17A673">QuickBooks connected</div></div><span style="color:#C4BFB6">›</span></div></a>
+        <div class="item"><span class="ic" style="background:#E7F0FF">📤</span><div style="flex:1"><div style="font-size:14px;font-weight:600">Export data</div><div style="font-size:11px;color:#9A978F">CSV, PDF, KRA VAT return</div></div><span style="color:#C4BFB6">›</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#9A978F;margin:0 2px 7px">ACCOUNT</div>
+      <div class="grp">
+        <div class="item"><span class="ic" style="background:#FFF0E6">⭐</span><div style="flex:1"><div style="font-size:14px;font-weight:600">Subscription</div><div style="font-size:11px;color:#9A978F">Pro · KSh 1,500/mo · renews 1 Jan</div></div><span style="color:#C4BFB6">›</span></div>
+        <div class="item"><span class="ic" style="background:#E3F5EC">❓</span><div style="flex:1"><div style="font-size:14px;font-weight:600">Help &amp; support</div><div style="font-size:11px;color:#9A978F">Guides, contact us</div></div><span style="color:#C4BFB6">›</span></div>
+        <a href="Main.dc.html"><div class="item"><span class="ic" style="background:#FDECEC">↪️</span><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#C0392B">Sign out</div></div></div></a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="Home.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v9h12v-9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></svg>Home</a>
+    <a href="ReceiptsList.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6"></path></svg>Receipts</a>
+    <a href="Camera.dc.html" aria-label="Capture"><div style="width:48px;height:48px;border-radius:16px;background:#F2641E;display:flex;align-items:center;justify-content:center;margin-top:-12px;box-shadow:0 6px 16px rgba(242,100,30,.4)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"></path></svg></div></a>
+    <a href="Dashboard.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V9M9 19V5M14 19v-7M19 19v-11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Insights</a>
+    <a href="Settings.dc.html" class="on2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>Settings</a>
+  </nav>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

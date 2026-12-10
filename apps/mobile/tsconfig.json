@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-native",
+    "noEmit": true,
+    "paths": {
+      "@slipp/types": ["../../packages/types/src/index.ts"],
+      "@slipp/validation": ["../../packages/validation/src/index.ts"],
+      "@slipp/logic": ["../../packages/logic/src/index.ts"],
+      "@slipp/api": ["../../packages/api/src/index.ts"],
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+}

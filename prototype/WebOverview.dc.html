@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Overview</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.sb a{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:11px;font-size:14px;font-weight:600;color:#9A978F}
+.sb a.on{background:#fff;color:#141413;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card{background:#fff;border:1px solid #EDEBE6;border-radius:18px;padding:20px}
+.gauge-arc{transition:stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1)}
+.bar{transition:height .9s ease,width .9s ease}
+.mo{border:1.5px solid #E8E6E1;background:#fff;color:#4B4842;border-radius:18px;padding:5px 13px;font-size:12.5px;font-weight:600;cursor:pointer}
+.mo.on{background:#141413;color:#fff;border-color:#141413}
+</style>
+</helmet>
+<div style="min-height:1500px;background:#F6F5F2;color:#141413;display:flex;flex-wrap:wrap">
+
+  <!-- Sidebar -->
+  <aside class="sb" style="flex:0 0 232px;min-width:200px;background:#F0EEE9;padding:22px 16px;display:flex;flex-direction:column;gap:5px;border-right:1px solid #E7E4DE">
+    <div style="display:flex;align-items:center;gap:10px;padding:4px 10px 20px">
+      <div style="width:34px;height:34px;border-radius:10px;background:#F2641E;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <span style="font-size:20px;font-weight:800">Slipp</span>
+    </div>
+    <a href="WebOverview.dc.html" class="on">◱ Overview</a>
+    <a href="WebAnalytics.dc.html">◴ Analytics</a>
+    <a href="WebBudgets.dc.html">◷ Budgets</a>
+    <a href="WebReceipts.dc.html">🧾 Receipts</a>
+    <a href="WebVAT.dc.html">% VAT / Tax</a>
+    <a href="WebReports.dc.html">⤓ Reports</a>
+    <a href="WebIntegrations.dc.html">⇄ Integrations</a>
+    <a href="WebSettings.dc.html">⚙ Settings</a>
+    <div style="margin-top:auto;background:#141413;color:#fff;border-radius:13px;padding:13px">
+      <div style="font-size:12.5px;font-weight:700">3 receipts unsynced</div>
+      <a href="WebIntegrations.dc.html"><div style="font-size:11px;color:#F2641E;font-weight:600;margin-top:4px">Review sync →</div></a>
+    </div>
+  </aside>
+
+  <!-- Content -->
+  <main style="flex:999 1 620px;min-width:0;padding:26px 34px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
+      <div><div style="font-size:13px;color:#9A978F">Financial position</div><div style="font-size:26px;font-weight:800;letter-spacing:-.4px">Overview</div></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E8E6E1;border-radius:11px;padding:9px 13px;min-width:230px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#9A978F" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="#9A978F" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input aria-label="Search" placeholder="Search vendors, categories or amounts" style="border:none;outline:none;background:transparent;font-size:13.5px;width:100%;color:#141413">
+        </div>
+        <div style="background:#fff;border:1px solid #E8E6E1;border-radius:11px;padding:9px 14px;font-size:13.5px;font-weight:600">📅 This month ▾</div>
+        <div style="width:40px;height:40px;border-radius:50%;background:#141413;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">AM</div>
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px">
+      <div class="card" style="padding:16px"><div style="font-size:12px;color:#9A978F;font-weight:600">TOTAL SPEND</div><div style="font-size:24px;font-weight:800;margin-top:5px">KSh 86,400</div><div style="font-size:12px;color:#17A673;font-weight:600;margin-top:3px">↓ 8% vs last month</div></div>
+      <div class="card" style="padding:16px"><div style="font-size:12px;color:#9A978F;font-weight:600">LAST MONTH</div><div style="font-size:24px;font-weight:800;margin-top:5px">KSh 93,900</div><div style="font-size:12px;color:#9A978F;margin-top:3px">November 2026</div></div>
+      <div class="card" style="padding:16px"><div style="font-size:12px;color:#9A978F;font-weight:600">VAT RECLAIMABLE</div><div style="font-size:24px;font-weight:800;margin-top:5px">KSh 11,904</div><div style="font-size:12px;color:#F2641E;font-weight:600;margin-top:3px">14 valid invoices</div></div>
+      <div class="card" style="padding:16px"><div style="font-size:12px;color:#9A978F;font-weight:600">BUDGET HEALTH</div><div style="font-size:24px;font-weight:800;margin-top:5px">72%</div><div style="font-size:12px;color:#17A673;font-weight:600;margin-top:3px">On track</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px">
+      <!-- Spend over time -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><span style="font-size:16px;font-weight:700">Spend over time</span><span style="font-size:12.5px;color:#9A978F">Last 7 months</span></div>
+        <div style="display:flex;align-items:flex-end;gap:14px;height:200px;padding-left:4px">
+          <sc-for list="{{months}}" as="m" hint-placeholder-count="7">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end">
+              <div style="width:100%;max-width:38px;background:{{m.bg}};border-radius:7px 7px 0 0;height:{{m.h}}" class="bar"></div>
+              <span style="font-size:11.5px;color:#9A978F;font-weight:600">{{m.label}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- FEATURE B: Animated financial health -->
+      <div class="card" style="background:#141413;color:#fff;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-50px;right:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(242,100,30,.5) 0,rgba(242,100,30,0) 70%)"></div>
+        <div style="font-size:16px;font-weight:700;position:relative">Financial health</div>
+        <div style="display:flex;flex-direction:column;align-items:center;margin-top:8px;position:relative">
+          <div style="position:relative;width:170px;height:170px">
+            <svg width="170" height="170" viewBox="0 0 170 170" aria-hidden="true">
+              <circle cx="85" cy="85" r="70" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="14"/>
+              <circle class="gauge-arc" cx="85" cy="85" r="70" fill="none" stroke="#2FBF84" stroke-width="14" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="{{dash}}" transform="rotate(-90 85 85)"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+              <div style="font-size:44px;font-weight:800;line-height:1">{{score}}</div>
+              <div style="font-size:12px;color:#9A978F">of 100 · Healthy</div>
+            </div>
+          </div>
+          <div style="font-size:13px;color:#CFCEC9;text-align:center;margin-top:10px;line-height:1.45">Under budget, VAT compliant.<br><b style="color:#2FBF84">+6 pts</b> this month.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <!-- FEATURE C: Category breakdown with month filter -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span style="font-size:16px;font-weight:700">Spend by category</span></div>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <button onClick="{{ mOct }}" class="mo {{cOct}}">Oct</button>
+          <button onClick="{{ mNov }}" class="mo {{cNov}}">Nov</button>
+          <button onClick="{{ mDec }}" class="mo {{cDec}}">Dec</button>
+        </div>
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600"><span style="color:{{c.color}}">●</span> {{c.name}}</span><span style="color:#6B7280">{{c.amt}}</span></div>
+            <div style="height:9px;background:#F0EEE9;border-radius:5px;overflow:hidden"><div class="bar" style="width:{{c.w}};height:100%;background:{{c.color}};border-radius:5px"></div></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- FEATURE A: Budget optimization tips -->
+      <div class="card" style="background:#FFF7F1;border-color:#F7D9C2">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+          <div style="width:30px;height:30px;border-radius:9px;background:#F2641E;display:flex;align-items:center;justify-content:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5c-.6.6-1 1.3-1 2.2H9c0-.9-.4-1.6-1-2.2A6 6 0 0 1 12 3Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+          <span style="font-size:16px;font-weight:800">Budget optimization tips</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:11px;background:#fff;border-radius:12px;padding:12px"><span style="width:24px;height:24px;border-radius:7px;background:#FDE7E5;color:#C0392B;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px">!</span><div style="font-size:13px;color:#5A3A22;line-height:1.45"><b>Fuel is 23% over trend.</b> A KSh 25k cap saves ~KSh 4,600/mo.</div></div>
+          <div style="display:flex;gap:11px;background:#fff;border-radius:12px;padding:12px"><span style="width:24px;height:24px;border-radius:7px;background:#FDEFCF;color:#B5760B;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px">%</span><div style="font-size:13px;color:#5A3A22;line-height:1.45"><b>6 receipts miss a tax invoice.</b> Chase to reclaim ~KSh 2,100 VAT.</div></div>
+          <div style="display:flex;gap:11px;background:#fff;border-radius:12px;padding:12px"><span style="width:24px;height:24px;border-radius:7px;background:#E3F5EC;color:#17A673;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px">↺</span><div style="font-size:13px;color:#5A3A22;line-height:1.45"><b>Meals trending up.</b> Move KSh 3k from Office to stay in budget.</div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={score:0,mounted:false,month:'Dec'}; }
+  componentDidMount(){
+    const target=82; let v=0;
+    this._i=setInterval(()=>{ v+=Math.ceil((target-v)/6); if(v>=target){v=target;clearInterval(this._i);} this.setState({score:v}); },55);
+    this._t=setTimeout(()=>this.setState({mounted:true}),60);
+  }
+  componentWillUnmount(){ clearInterval(this._i); clearTimeout(this._t); }
+  renderVals(){
+    const mdata=[['Jun','58'],['Jul','72'],['Aug','65'],['Sep','88'],['Oct','74'],['Nov','94'],['Dec','86']];
+    const months=mdata.map((m,i)=>({ label:m[0], bg:i===6?'#F2641E':'#E4DFD6', h:this.state.mounted?(m[1]*1.9+'px'):'0px' }));
+    const data={
+      Oct:[['Groceries','#F2641E','KSh 31,200','78%'],['Fuel','#2F6BD6','KSh 22,400','56%'],['Utilities','#B5760B','KSh 12,100','30%'],['Meals','#17A673','KSh 7,900','20%']],
+      Nov:[['Groceries','#F2641E','KSh 28,600','72%'],['Fuel','#2F6BD6','KSh 25,100','63%'],['Utilities','#B5760B','KSh 13,400','34%'],['Meals','#17A673','KSh 9,200','23%']],
+      Dec:[['Groceries','#F2641E','KSh 26,900','68%'],['Fuel','#2F6BD6','KSh 27,300','69%'],['Utilities','#B5760B','KSh 14,700','37%'],['Meals','#17A673','KSh 11,500','29%']]
+    };
+    const m=this.state.month;
+    const cats=data[m].map(r=>({name:r[0],color:r[1],amt:r[2],w:this.state.mounted?r[3]:'0%'}));
+    return {
+      score:this.state.score,
+      dash: 440 - 440*0.82*(this.state.mounted?1:0),
+      months, cats,
+      mOct:()=>this.setState({month:'Oct'}), mNov:()=>this.setState({month:'Nov'}), mDec:()=>this.setState({month:'Dec'}),
+      cOct:m==='Oct'?'on':'', cNov:m==='Nov'?'on':'', cDec:m==='Dec'?'on':''
+    };
+  }
+}
+</script>
+</body>
+</html>

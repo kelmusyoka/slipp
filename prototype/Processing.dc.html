@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Reading receipt</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+@keyframes scan{0%{top:6%}100%{top:90%}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes grow{from{width:0}to{width:86%}}
+.step{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#E7E6E1;animation:pulse 1.6s ease-in-out infinite}
+.tick{width:22px;height:22px;border-radius:50%;background:#17A673;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#141413;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:30px;position:relative">
+
+  <div style="position:relative;width:188px;height:256px;background:#F3F1EC;border-radius:8px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)">
+    <div style="padding:14px;color:#8A867E;font-size:8px;line-height:1.9">
+      <div style="height:9px;width:70%;background:#D8D4CC;border-radius:2px;margin-bottom:8px"></div>
+      <div style="height:6px;width:50%;background:#E2DED6;border-radius:2px;margin-bottom:12px"></div>
+      <div style="height:5px;width:90%;background:#E7E3DB;border-radius:2px;margin-bottom:6px"></div>
+      <div style="height:5px;width:85%;background:#E7E3DB;border-radius:2px;margin-bottom:6px"></div>
+      <div style="height:5px;width:88%;background:#E7E3DB;border-radius:2px;margin-bottom:6px"></div>
+      <div style="height:5px;width:60%;background:#E7E3DB;border-radius:2px;margin-bottom:14px"></div>
+      <div style="height:8px;width:72%;background:#D8D4CC;border-radius:2px"></div>
+    </div>
+    <div style="position:absolute;left:4%;right:4%;height:3px;background:linear-gradient(90deg,rgba(242,100,30,0),#F2641E,rgba(242,100,30,0));box-shadow:0 0 14px 3px rgba(242,100,30,.7);animation:scan 1.8s ease-in-out infinite alternate"></div>
+  </div>
+
+  <h1 style="font-size:21px;font-weight:800;margin:30px 0 6px;letter-spacing:-.3px">Reading your receipt…</h1>
+  <p style="font-size:13.5px;color:#9A978F;margin:0 0 26px;text-align:center">Extracting fields &amp; Kenyan tax details</p>
+
+  <div style="width:100%;max-width:280px;height:6px;background:rgba(255,255,255,.14);border-radius:6px;overflow:hidden;margin-bottom:26px">
+    <div style="height:100%;background:#F2641E;border-radius:6px;animation:grow 2.6s ease-out forwards"></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:280px">
+    <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#E7E6E1"><span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12l4 4 10-10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>Detected merchant &amp; date</div>
+    <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#E7E6E1"><span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12l4 4 10-10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>Read ETIMS &amp; control unit no.</div>
+    <div class="step"><span style="width:22px;height:22px;border-radius:50%;border:2.5px solid #F2641E;border-top-color:transparent;flex-shrink:0"></span>Calculating VAT &amp; totals…</div>
+  </div>
+
+  <a href="Review.dc.html" style="position:absolute;bottom:26px;left:30px;right:30px">
+    <div style="text-align:center;font-size:13.5px;color:#fff;background:#F2641E;border-radius:12px;padding:14px;font-weight:700">Continue to review →</div>
+  </a>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

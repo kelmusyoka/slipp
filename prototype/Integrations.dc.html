@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Integrations</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.card{background:#fff;border:1px solid #EDEBE6;border-radius:15px;padding:14px}
+.map{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:9px 0;border-bottom:1px solid #F0EEE9}
+.log{display:flex;align-items:center;gap:10px;font-size:12px;padding:9px 0;border-bottom:1px solid #F0EEE9}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F5F2;color:#141413;display:flex;flex-direction:column;overflow:hidden">
+
+  <div style="padding:16px 20px 12px;background:#fff;border-bottom:1px solid #EDEBE6;display:flex;align-items:center;gap:12px">
+    <a href="Home.dc.html" aria-label="Back"><div style="width:34px;height:34px;border-radius:9px;background:#F4F3F0;display:flex;align-items:center;justify-content:center;font-size:17px">‹</div></a>
+    <div style="font-size:17px;font-weight:800">Integrations</div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:14px 20px 18px;display:flex;flex-direction:column;gap:13px">
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:46px;height:46px;border-radius:12px;background:#2CA01C;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px">qb</div>
+        <div style="flex:1"><div style="font-size:15px;font-weight:800">QuickBooks Online</div><div style="font-size:11.5px;color:#17A673;font-weight:600">● Connected · Duka Labs Ltd</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;background:#F6F5F2;border-radius:11px;padding:11px 13px;margin-top:13px;font-size:12px">
+        <div><div style="color:#9A978F">Last sync</div><div style="font-weight:700;margin-top:2px">Today, 14:33</div></div>
+        <div><div style="color:#9A978F">Synced</div><div style="font-weight:700;margin-top:2px">45 receipts</div></div>
+        <div><div style="color:#9A978F">Pending</div><div style="font-weight:700;margin-top:2px;color:#C98A1E">3</div></div>
+      </div>
+      <div style="display:flex;gap:9px;margin-top:12px">
+        <div style="flex:1;text-align:center;background:#F2641E;color:#fff;padding:11px;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer">Sync now</div>
+        <div style="text-align:center;border:1.5px solid #E8E6E1;padding:11px 15px;border-radius:11px;font-size:13px;font-weight:600;color:#6B7280;cursor:pointer">Disconnect</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13.5px;font-weight:700;margin-bottom:4px">Category mapping</div>
+      <div style="font-size:11px;color:#9A978F;margin-bottom:6px">Slipp category → QuickBooks account</div>
+      <div class="map"><span style="font-weight:600;flex:1"><span style="color:#F2641E">●</span> Groceries</span><span style="color:#B4AFA6">→</span><span style="flex:1;text-align:right;color:#4B4842">Cost of Goods Sold</span></div>
+      <div class="map"><span style="font-weight:600;flex:1"><span style="color:#2F6BD6">●</span> Fuel</span><span style="color:#B4AFA6">→</span><span style="flex:1;text-align:right;color:#4B4842">Motor Vehicle Exp.</span></div>
+      <div class="map"><span style="font-weight:600;flex:1"><span style="color:#B5760B">●</span> Utilities</span><span style="color:#B4AFA6">→</span><span style="flex:1;text-align:right;color:#4B4842">Utilities</span></div>
+      <div class="map" style="border-bottom:none"><span style="font-weight:600;flex:1"><span style="color:#17A673">●</span> Meals</span><span style="color:#B4AFA6">→</span><span style="flex:1;text-align:right;color:#C98A1E;font-weight:600">Set account →</span></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13.5px;font-weight:700;margin-bottom:5px">Sync log</div>
+      <div class="log"><span style="width:9px;height:9px;border-radius:50%;background:#17A673"></span><span style="flex:1">Naivas Supermarket</span><span style="color:#9A978F">14:33</span></div>
+      <div class="log"><span style="width:9px;height:9px;border-radius:50%;background:#C0392B"></span><span style="flex:1">Total Energies — <span style="color:#C0392B">failed</span></span><span style="color:#F2641E;font-weight:700;cursor:pointer">Retry</span></div>
+      <div class="log"><span style="width:9px;height:9px;border-radius:50%;background:#17A673"></span><span style="flex:1">Text Book Centre</span><span style="color:#9A978F">Yesterday</span></div>
+      <div class="log" style="border-bottom:none"><span style="width:9px;height:9px;border-radius:50%;background:#17A673"></span><span style="flex:1">Java House</span><span style="color:#9A978F">Yesterday</span></div>
+    </div>
+
+    <div class="card" style="display:flex;align-items:center;gap:12px;opacity:.7">
+      <div style="width:42px;height:42px;border-radius:11px;background:#EDEBE6;display:flex;align-items:center;justify-content:center;font-weight:800;color:#6B7280">X</div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:700">Xero</div><div style="font-size:11.5px;color:#9A978F">Not connected</div></div>
+      <div style="font-size:12.5px;font-weight:700;color:#F2641E">Connect</div>
+    </div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

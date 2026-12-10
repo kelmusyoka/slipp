@@ -1,0 +1,298 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Onboarding",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "ProfileSetup.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Business Profile",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "Home.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Home / Capture",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "Camera.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Camera Capture",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "Processing.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Processing",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "Review.dc.html",
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Review & Edit",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "CategoryPicker.dc.html",
+      "x": 0,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Category Picker",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "SaveConfirm.dc.html",
+      "x": 470,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Save Confirmation",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "ReceiptsList.dc.html",
+      "x": 940,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Receipts List",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "ReceiptDetail.dc.html",
+      "x": 1410,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Receipt Detail",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "Dashboard.dc.html",
+      "x": 1880,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Dashboard",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "Budgets.dc.html",
+      "x": 2350,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Budgets",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "Integrations.dc.html",
+      "x": 0,
+      "y": 1928,
+      "w": 390,
+      "h": 844,
+      "title": "Integrations",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "Settings.dc.html",
+      "x": 470,
+      "y": 1928,
+      "w": 390,
+      "h": 844,
+      "title": "Settings",
+      "page": "mobile",
+      "is_interactive": true
+    },
+    {
+      "file": "WebLogin.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1320,
+      "h": 1500,
+      "title": "Login",
+      "expand": "fill",
+      "page": "web",
+      "is_interactive": true
+    },
+    {
+      "file": "WebOverview.dc.html",
+      "x": 1400,
+      "y": 0,
+      "w": 1320,
+      "h": 1500,
+      "title": "Overview",
+      "expand": "fill",
+      "page": "web",
+      "is_interactive": true
+    },
+    {
+      "file": "WebAnalytics.dc.html",
+      "x": 2800,
+      "y": 0,
+      "w": 1320,
+      "h": 1500,
+      "title": "Analytics",
+      "expand": "fill",
+      "page": "web",
+      "is_interactive": true
+    },
+    {
+      "file": "WebBudgets.dc.html",
+      "x": 0,
+      "y": 1700,
+      "w": 1320,
+      "h": 1500,
+      "title": "Budgets",
+      "expand": "fill",
+      "page": "web",
+      "is_interactive": true
+    },
+    {
+      "file": "WebReceipts.dc.html",
+      "x": 1400,
+      "y": 1700,
+      "w": 1320,
+      "h": 1500,
+      "title": "Receipts",
+      "expand": "fill",
+      "page": "web",
+      "is_interactive": true
+    },
+    {
+      "file": "WebVAT.dc.html",
+      "x": 2800,
+      "y": 1700,
+      "w": 1320,
+      "h": 1500,
+      "title": "VAT / Tax Report",
+      "expand": "fill",
+      "page": "web",
+      "is_interactive": true
+    },
+    {
+      "file": "WebReports.dc.html",
+      "x": 0,
+      "y": 3400,
+      "w": 1320,
+      "h": 1500,
+      "title": "Reports & Export",
+      "expand": "fill",
+      "page": "web",
+      "is_interactive": true
+    },
+    {
+      "file": "WebIntegrations.dc.html",
+      "x": 1400,
+      "y": 3400,
+      "w": 1320,
+      "h": 1500,
+      "title": "Integrations",
+      "expand": "fill",
+      "page": "web",
+      "is_interactive": true
+    },
+    {
+      "file": "WebSettings.dc.html",
+      "x": 2800,
+      "y": 3400,
+      "w": 1320,
+      "h": 1500,
+      "title": "Settings",
+      "expand": "fill",
+      "page": "web",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "nmob",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 2740,
+      "text": "Slipp — Android App",
+      "kind": "title1",
+      "page": "mobile"
+    },
+    {
+      "id": "nmob2",
+      "x": 0,
+      "y": -150,
+      "w": 1594,
+      "text": "Capture → read → review → sync. Built for KRA / ETIMS tax invoices.",
+      "size": 40,
+      "color": "gray",
+      "page": "mobile"
+    },
+    {
+      "id": "nweb",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 4120,
+      "text": "Slipp — Web Dashboard",
+      "kind": "title1",
+      "page": "web"
+    },
+    {
+      "id": "nweb2",
+      "x": 0,
+      "y": -150,
+      "w": 1527,
+      "text": "View, analyse and file. Budgets, VAT reclaim and QuickBooks sync.",
+      "size": 40,
+      "color": "gray",
+      "page": "web"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "mobile",
+      "name": "Mobile App"
+    },
+    {
+      "id": "web",
+      "name": "Web Dashboard"
+    }
+  ]
+}

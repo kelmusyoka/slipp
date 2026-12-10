@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Receipt detail</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.kv{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid #F0EEE9;font-size:13px}
+.kv .k{color:#9A978F}.kv .v{font-weight:600;text-align:right}
+.card{background:#fff;border:1px solid #EDEBE6;border-radius:14px;padding:4px 14px}
+.h{font-size:12px;font-weight:700;margin:14px 2px 7px;letter-spacing:.2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F5F2;color:#141413;display:flex;flex-direction:column;overflow:hidden">
+
+  <div style="padding:14px 18px;background:#fff;border-bottom:1px solid #EDEBE6;display:flex;align-items:center;gap:10px">
+    <a href="ReceiptsList.dc.html" aria-label="Back"><div style="width:34px;height:34px;border-radius:9px;background:#F4F3F0;display:flex;align-items:center;justify-content:center;font-size:17px">‹</div></a>
+    <div style="flex:1;font-size:15px;font-weight:800">Receipt</div>
+    <a href="Review.dc.html" aria-label="Edit"><div style="width:34px;height:34px;border-radius:9px;background:#F4F3F0;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16M6 16l9-9 3 3-9 9H6v-3Z" stroke="#4B4842" stroke-width="1.7" stroke-linejoin="round"></path></svg></div></a>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:14px 18px 14px">
+
+    <div style="display:flex;gap:13px;align-items:flex-start">
+      <div style="width:94px;height:122px;background:#EDE9E3;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#B4AFA6;font-size:10px;text-align:center;border:1px solid #E3DED5">Tap to<br>view image</div>
+      <div style="flex:1;padding-top:2px">
+        <div style="font-size:18px;font-weight:800;line-height:1.2">Naivas<br>Supermarket</div>
+        <div style="font-size:11.5px;color:#9A978F;margin-top:5px">09 Dec 2026 · 14:32</div>
+        <div style="font-size:9px;font-weight:700;color:#17A673;background:#E3F5EC;display:inline-block;padding:3px 9px;border-radius:20px;margin-top:8px">● TAX INVOICE · VALID</div>
+      </div>
+    </div>
+
+    <div style="background:#141413;color:#fff;border-radius:16px;padding:16px;margin-top:16px;display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-size:11px;color:#9A978F">Total paid · M-Pesa</div><div style="font-size:24px;font-weight:800;margin-top:2px">KSh 4,250.00</div></div>
+      <div style="text-align:right"><div style="font-size:10px;color:#17A673;font-weight:700;background:rgba(23,166,115,.18);padding:4px 9px;border-radius:20px">● Synced</div><div style="font-size:10px;color:#6B6862;margin-top:6px">QuickBooks · 14:33</div></div>
+    </div>
+
+    <div class="h">VAT breakdown</div>
+    <div class="card">
+      <div class="kv"><span class="k">Subtotal (excl. VAT)</span><span class="v">KSh 3,664.00</span></div>
+      <div class="kv"><span class="k">VAT @ 16%</span><span class="v" style="color:#F2641E">KSh 586.00</span></div>
+      <div class="kv" style="border-bottom:none"><span class="k" style="font-weight:700;color:#141413">Total</span><span class="v" style="font-size:15px">KSh 4,250.00</span></div>
+    </div>
+    <div style="background:#FFF7F1;border:1px solid #F7D9C2;border-radius:12px;padding:10px 13px;margin-top:9px;font-size:12px;color:#9A4A17;display:flex;align-items:center;gap:8px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" stroke="#F2641E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>KSh 586 is reclaimable input VAT
+    </div>
+
+    <div class="h">Tax details</div>
+    <div class="card">
+      <div class="kv"><span class="k">ETIMS invoice no.</span><span class="v">0240081234000045</span></div>
+      <div class="kv"><span class="k">Control unit serial</span><span class="v">KRACU0300000123</span></div>
+      <div class="kv"><span class="k">Seller KRA PIN</span><span class="v">P051987654Z</span></div>
+      <div class="kv" style="border-bottom:none"><span class="k">Buyer KRA PIN</span><span class="v">P051234567X</span></div>
+    </div>
+
+    <div class="h">Details</div>
+    <div class="card">
+      <div class="kv"><span class="k">Category</span><span class="v"><span style="color:#F2641E">●</span> Groceries</span></div>
+      <div class="kv"><span class="k">Receipt no.</span><span class="v">INV-0092418</span></div>
+      <div class="kv" style="border-bottom:none"><span class="k">Line items</span><span class="v">4 items</span></div>
+    </div>
+  </div>
+
+  <div style="padding:11px 18px 18px;background:#fff;border-top:1px solid #EDEBE6;display:flex;gap:9px">
+    <div style="padding:13px 15px;border-radius:12px;border:1.5px solid #E8E6E1;font-size:13px;font-weight:600;color:#D14D6B;cursor:pointer">Delete</div>
+    <a href="Integrations.dc.html" style="flex:1"><div style="text-align:center;padding:13px;border-radius:12px;border:1.5px solid #E8E6E1;font-size:13.5px;font-weight:600;color:#141413">Re-sync</div></a>
+    <a href="Review.dc.html" style="flex:1"><div style="background:#F2641E;color:#fff;text-align:center;padding:13px;border-radius:12px;font-size:13.5px;font-weight:700">Edit</div></a>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

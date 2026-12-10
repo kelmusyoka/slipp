@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Review &amp; edit</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+input,select{font-family:inherit}
+.fld{border:1.5px solid #E8E6E1;border-radius:10px;padding:10px 11px;font-size:13.5px;width:100%;box-sizing:border-box;color:#141413;background:#fff}
+.lbl{font-size:11px;font-weight:600;color:#8A877F;display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.low .fld{border-color:#F0A825;background:#FFFBF2}
+.lowtag{font-size:9px;font-weight:700;color:#B5760B;background:#FDEFCF;padding:1px 6px;border-radius:20px}
+.sec{font-size:12px;font-weight:700;color:#141413;margin:4px 0 2px;letter-spacing:.2px}
+.row{display:flex;gap:9px}
+.row>div{flex:1}
+.li{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;border-bottom:1px dashed #ECEAE4}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F6F5F2;color:#141413;display:flex;flex-direction:column;overflow:hidden">
+
+  <div style="padding:16px 20px 12px;background:#fff;border-bottom:1px solid #EDEBE6;display:flex;align-items:center;gap:12px">
+    <a href="Home.dc.html" aria-label="Back"><div style="width:34px;height:34px;border-radius:9px;background:#F4F3F0;display:flex;align-items:center;justify-content:center;font-size:17px">‹</div></a>
+    <div style="flex:1"><div style="font-size:16px;font-weight:800">Review &amp; edit</div><div style="font-size:11px;color:#9A978F">Check the fields before saving</div></div>
+    <div style="font-size:10px;font-weight:700;color:#B5760B;background:#FDEFCF;padding:4px 9px;border-radius:20px">2 to check</div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:14px 20px 12px;display:flex;flex-direction:column;gap:13px">
+
+    <div style="display:flex;gap:12px;background:#fff;border:1px solid #EDEBE6;border-radius:14px;padding:11px">
+      <div style="width:58px;height:74px;background:#EDE9E3;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#B4AFA6;font-size:9px;text-align:center;flex-shrink:0">Receipt<br>image</div>
+      <div style="flex:1">
+        <div style="font-size:9px;font-weight:700;color:#17A673;background:#E3F5EC;display:inline-block;padding:2px 8px;border-radius:20px">● TAX INVOICE</div>
+        <div style="font-size:11px;color:#9A978F;margin-top:7px">Document type</div>
+        <select class="fld" style="padding:7px 9px;margin-top:2px"><option>Tax invoice (ETIMS)</option><option>Receipt / till slip</option><option>Proforma invoice</option></select>
+      </div>
+    </div>
+
+    <div class="sec">Merchant</div>
+    <div>
+      <span class="lbl">Merchant name</span>
+      <input class="fld" value="Naivas Supermarket">
+    </div>
+    <div class="row">
+      <div><span class="lbl">Date</span><input class="fld" value="09 Dec 2026"></div>
+      <div><span class="lbl">Time</span><input class="fld" value="14:32"></div>
+    </div>
+    <div class="low">
+      <span class="lbl">Receipt / invoice no. <span class="lowtag">LOW CONFIDENCE</span></span>
+      <input class="fld" value="INV-0092418">
+    </div>
+
+    <div class="sec">Kenya tax details</div>
+    <div>
+      <span class="lbl">ETIMS invoice number</span>
+      <input class="fld" value="0240081234000045" style="font-weight:600;letter-spacing:.5px">
+    </div>
+    <div class="low">
+      <span class="lbl">Control unit serial no. <span class="lowtag">LOW CONFIDENCE</span></span>
+      <input class="fld" value="KRACU0300000123">
+    </div>
+    <div class="row">
+      <div><span class="lbl">Seller KRA PIN</span><input class="fld" value="P051987654Z"></div>
+      <div><span class="lbl">Buyer KRA PIN</span><input class="fld" value="P051234567X"></div>
+    </div>
+
+    <div class="sec">Line items</div>
+    <div style="background:#fff;border:1px solid #EDEBE6;border-radius:12px;padding:4px 12px">
+      <div class="li"><span>Maize Flour 2kg</span><span style="font-weight:600">340.00</span></div>
+      <div class="li"><span>Cooking Oil 1L</span><span style="font-weight:600">520.00</span></div>
+      <div class="li"><span>Fresh Milk 500ml ×6</span><span style="font-weight:600">390.00</span></div>
+      <div class="li" style="border-bottom:none"><span>Detergent 1kg</span><span style="font-weight:600">680.00</span></div>
+      <div style="padding:8px 0;font-size:11.5px;color:#F2641E;font-weight:600">+ Add line item</div>
+    </div>
+
+    <div class="sec">Totals</div>
+    <div class="row">
+      <div><span class="lbl">Subtotal</span><input class="fld" value="3,664.00"></div>
+      <div><span class="lbl">VAT rate</span><select class="fld"><option>16%</option><option>8%</option><option>0% (zero-rated)</option><option>Exempt</option></select></div>
+    </div>
+    <div class="row">
+      <div><span class="lbl">VAT amount</span><input class="fld" value="586.00"></div>
+      <div><span class="lbl">Currency</span><select class="fld"><option>KES</option><option>USD</option></select></div>
+    </div>
+    <div style="background:#141413;color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:13px;color:#B9B8B3">Total</span><span style="font-size:19px;font-weight:800">KSh 4,250.00</span>
+    </div>
+
+    <div class="sec">Classify</div>
+    <div class="row">
+      <div><span class="lbl">Payment method</span><select class="fld"><option>M-Pesa</option><option>Cash</option><option>Card</option><option>Bank transfer</option></select></div>
+      <div>
+        <span class="lbl">Category</span>
+        <a href="CategoryPicker.dc.html"><div class="fld" style="display:flex;align-items:center;justify-content:space-between"><span><span style="color:#F2641E">●</span> Groceries</span><span style="color:#B4AFA6">›</span></div></a>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:12px 20px 18px;background:#fff;border-top:1px solid #EDEBE6;display:flex;gap:10px">
+    <a href="Home.dc.html" style="flex:0 0 auto"><div style="padding:14px 18px;border-radius:12px;border:1.5px solid #E8E6E1;font-size:14px;font-weight:600;color:#6B7280">Discard</div></a>
+    <a href="SaveConfirm.dc.html" style="flex:1"><div style="background:#F2641E;color:#fff;text-align:center;padding:14px;border-radius:12px;font-size:15px;font-weight:700">Save &amp; sync</div></a>
+  </div>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

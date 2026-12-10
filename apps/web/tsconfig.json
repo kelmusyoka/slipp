@@ -1,0 +1,41 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "noEmit": true,
+    "baseUrl": ".",
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@slipp/types": [
+        "../../packages/types/src/index.ts"
+      ],
+      "@slipp/validation": [
+        "../../packages/validation/src/index.ts"
+      ],
+      "@slipp/logic": [
+        "../../packages/logic/src/index.ts"
+      ],
+      "@slipp/api": [
+        "../../packages/api/src/index.ts"
+      ],
+      "@/*": [
+        "./*"
+      ]
+    },
+    "incremental": true,
+    "isolatedModules": true
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

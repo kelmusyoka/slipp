@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slipp — Analytics</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.sb a{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:11px;font-size:14px;font-weight:600;color:#9A978F}
+.sb a.on{background:#fff;color:#141413;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card{background:#fff;border:1px solid #EDEBE6;border-radius:18px;padding:20px}
+.pill{background:#fff;border:1px solid #E8E6E1;border-radius:11px;padding:10px 14px;font-size:13.5px;font-weight:600;color:#4B4842}
+.bar{transition:height .9s ease}
+</style>
+</helmet>
+<div style="min-height:1500px;background:#F6F5F2;color:#141413;display:flex;flex-wrap:wrap">
+
+  <aside class="sb" style="flex:0 0 232px;min-width:200px;background:#F0EEE9;padding:22px 16px;display:flex;flex-direction:column;gap:5px;border-right:1px solid #E7E4DE">
+    <div style="display:flex;align-items:center;gap:10px;padding:4px 10px 20px">
+      <div style="width:34px;height:34px;border-radius:10px;background:#F2641E;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h9l3 3v15l-2.2-1.4L13.6 21l-2.2-1.4L9.2 21 7 19.6 4 21V5a2 2 0 0 1 2-2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <span style="font-size:20px;font-weight:800">Slipp</span>
+    </div>
+    <a href="WebOverview.dc.html">◱ Overview</a>
+    <a href="WebAnalytics.dc.html" class="on">◴ Analytics</a>
+    <a href="WebBudgets.dc.html">◷ Budgets</a>
+    <a href="WebReceipts.dc.html">🧾 Receipts</a>
+    <a href="WebVAT.dc.html">% VAT / Tax</a>
+    <a href="WebReports.dc.html">⤓ Reports</a>
+    <a href="WebIntegrations.dc.html">⇄ Integrations</a>
+    <a href="WebSettings.dc.html">⚙ Settings</a>
+  </aside>
+
+  <main style="flex:999 1 620px;min-width:0;padding:26px 34px">
+    <div style="margin-bottom:20px"><div style="font-size:13px;color:#9A978F">Insights</div><div style="font-size:26px;font-weight:800;letter-spacing:-.4px">Spending analytics</div></div>
+
+    <!-- Filters -->
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+      <div class="pill">📅 1 Oct – 10 Dec ▾</div>
+      <div class="pill">🏷️ All categories ▾</div>
+      <div class="pill">🏬 All merchants ▾</div>
+      <div class="pill">💳 Payment: Any ▾</div>
+      <div style="margin-left:auto;background:#F2641E;color:#fff;border-radius:11px;padding:10px 16px;font-size:13.5px;font-weight:700;cursor:pointer">Apply filters</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px">
+      <div class="card" style="padding:16px"><div style="font-size:12px;color:#9A978F;font-weight:600">TOTAL (PERIOD)</div><div style="font-size:23px;font-weight:800;margin-top:4px">KSh 266,700</div></div>
+      <div class="card" style="padding:16px"><div style="font-size:12px;color:#9A978F;font-weight:600">AVG / RECEIPT</div><div style="font-size:23px;font-weight:800;margin-top:4px">KSh 3,120</div></div>
+      <div class="card" style="padding:16px"><div style="font-size:12px;color:#9A978F;font-weight:600">RECEIPTS</div><div style="font-size:23px;font-weight:800;margin-top:4px">86</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><span style="font-size:16px;font-weight:700">Spend trend</span><div style="display:flex;gap:16px;font-size:12px"><span style="color:#141413"><span style="color:#F2641E">●</span> This year</span><span style="color:#9A978F"><span style="color:#D7D2C9">●</span> Last year</span></div></div>
+      <div style="display:flex;align-items:flex-end;gap:16px;height:210px">
+        <sc-for list="{{months}}" as="m" hint-placeholder-count="10">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end">
+            <div style="display:flex;gap:3px;align-items:flex-end;width:100%;justify-content:center;height:100%">
+              <div class="bar" style="width:11px;background:#E4DFD6;border-radius:4px 4px 0 0;height:{{m.h2}}"></div>
+              <div class="bar" style="width:11px;background:#F2641E;border-radius:4px 4px 0 0;height:{{m.h}}"></div>
+            </div>
+            <span style="font-size:11px;color:#9A978F;font-weight:600">{{m.label}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;margin-bottom:16px">Top merchants</div>
+        <sc-for list="{{merchants}}" as="m" hint-placeholder-count="5">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="width:36px;height:36px;border-radius:10px;background:#F4F3F0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#6B7280;flex-shrink:0">{{m.in}}</div>
+            <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600">{{m.name}}</div><div style="height:6px;background:#F0EEE9;border-radius:3px;margin-top:5px;overflow:hidden"><div style="width:{{m.w}};height:100%;background:#F2641E;border-radius:3px"></div></div></div>
+            <div style="text-align:right;flex-shrink:0"><div style="font-size:13.5px;font-weight:800">{{m.amt}}</div><div style="font-size:11px;color:#9A978F">{{m.n}}</div></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div class="card">
+        <div style="font-size:16px;font-weight:700;margin-bottom:16px">Category split</div>
+        <div style="display:flex;align-items:center;gap:20px">
+          <svg width="150" height="150" viewBox="0 0 42 42" aria-hidden="true">
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#F2641E" stroke-width="7" stroke-dasharray="34 66" stroke-dashoffset="25"/>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#2F6BD6" stroke-width="7" stroke-dasharray="28 72" stroke-dashoffset="-9"/>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#B5760B" stroke-width="7" stroke-dasharray="20 80" stroke-dashoffset="-37"/>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#17A673" stroke-width="7" stroke-dasharray="18 82" stroke-dashoffset="-57"/>
+          </svg>
+          <div style="flex:1;display:flex;flex-direction:column;gap:9px;font-size:13px">
+            <div style="display:flex;justify-content:space-between"><span><span style="color:#F2641E">●</span> Groceries</span><b>34%</b></div>
+            <div style="display:flex;justify-content:space-between"><span><span style="color:#2F6BD6">●</span> Fuel</span><b>28%</b></div>
+            <div style="display:flex;justify-content:space-between"><span><span style="color:#B5760B">●</span> Utilities</span><b>20%</b></div>
+            <div style="display:flex;justify-content:space-between"><span><span style="color:#17A673">●</span> Meals</span><b>18%</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state={mounted:false}; }
+  componentDidMount(){ this._t=setTimeout(()=>this.setState({mounted:true}),60); }
+  componentWillUnmount(){ clearTimeout(this._t); }
+  renderVals(){
+    const md=[['Mar','50','44'],['Apr','62','55'],['May','58','60'],['Jun','70','52'],['Jul','80','66'],['Aug','72','70'],['Sep','92','74'],['Oct','78','80'],['Nov','96','84'],['Dec','88','78']];
+    const months=md.map(m=>({label:m[0], h:this.state.mounted?(m[1]*1.9+'px'):'0px', h2:this.state.mounted?(m[2]*1.9+'px'):'0px'}));
+    const merchants=[
+      ['Naivas','NA','KSh 54,200','18×','90%'],
+      ['Total Energies','TE','KSh 41,800','12×','72%'],
+      ['Kenya Power','KP','KSh 28,600','3×','50%'],
+      ['Java House','JH','KSh 19,400','14×','34%'],
+      ['Text Book Centre','TB','KSh 12,100','6×','22%']
+    ].map(x=>({name:x[0],in:x[1],amt:x[2],n:x[3],w:this.state.mounted?x[4]:'0%'}));
+    return { months, merchants };
+  }
+}
+</script>
+</body>
+</html>

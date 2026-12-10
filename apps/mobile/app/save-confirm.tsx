@@ -1,0 +1,52 @@
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { theme } from '../lib/theme';
+
+export default function SaveConfirm() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top }}>
+      <View style={styles.center}>
+        <View style={styles.check}><Text style={{ color: '#fff', fontSize: 44, fontWeight: '800' }}>✓</Text></View>
+        <Text style={{ fontSize: 23, fontWeight: '800', color: theme.ink }}>Receipt saved</Text>
+        <Text style={{ fontSize: 14, color: theme.muted, marginTop: 6 }}>Saved · synced · Naivas Supermarket · KSh 4,250.00</Text>
+
+        <View style={{ width: '100%', maxWidth: 300, marginTop: 28, gap: 11 }}>
+          <Card icon="✓" iconBg="#E3F5EC" iconColor={theme.green} title="Synced to QuickBooks" sub="Groceries · Input VAT KSh 586" tag="DONE" tagBg="#E3F5EC" tagColor={theme.green} />
+          <Card icon="↻" iconBg="#FFF0E6" iconColor={theme.brand} title="Added to VAT reclaim" sub="December period · valid tax invoice" tag="+KSh 586" tagBg="#FDEFCF" tagColor={theme.amber} />
+        </View>
+      </View>
+      <View style={{ paddingHorizontal: 24, paddingBottom: insets.bottom + 20, gap: 10 }}>
+        <Pressable onPress={() => router.replace('/camera')} style={styles.primary}><Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>Capture another</Text></Pressable>
+        <Pressable onPress={() => router.replace('/receipt/1')} style={styles.secondary}><Text style={{ color: theme.ink, fontWeight: '600', fontSize: 14 }}>View receipt</Text></Pressable>
+        <Pressable onPress={() => router.replace('/')} style={{ padding: 4, alignItems: 'center' }}><Text style={{ color: theme.muted, fontWeight: '600', fontSize: 13.5 }}>Back to home</Text></Pressable>
+      </View>
+    </View>
+  );
+}
+
+function Card({ icon, iconBg, iconColor, title, sub, tag, tagBg, tagColor }: { icon: string; iconBg: string; iconColor: string; title: string; sub: string; tag: string; tagBg: string; tagColor: string }) {
+  return (
+    <View style={styles.card}>
+      <View style={[styles.ic, { backgroundColor: iconBg }]}><Text style={{ color: iconColor, fontWeight: '800', fontSize: 16 }}>{icon}</Text></View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 13.5, fontWeight: '700', color: theme.ink }}>{title}</Text>
+        <Text style={{ fontSize: 11.5, color: theme.muted }}>{sub}</Text>
+      </View>
+      <View style={{ backgroundColor: tagBg, borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3 }}>
+        <Text style={{ fontSize: 10, fontWeight: '700', color: tagColor }}>{tag}</Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30 },
+  check: { width: 96, height: 96, borderRadius: 48, backgroundColor: theme.green, alignItems: 'center', justifyContent: 'center', marginBottom: 26 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: theme.line, borderRadius: 14, padding: 14 },
+  ic: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  primary: { backgroundColor: theme.brand, borderRadius: 12, paddingVertical: 15, alignItems: 'center' },
+  secondary: { backgroundColor: '#fff', borderWidth: 1, borderColor: theme.line, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
+});
