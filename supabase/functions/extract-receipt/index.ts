@@ -88,9 +88,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const data = await resp.json();
-  const text: string = data?.content?.[0]?.text ?? '';
+  const blocks: Array<{ type?: string; text?: string }> = Array.isArray(data?.content) ? data.content : [];
+  const text = blocks.filter((b) => b?.type === 'text').map((b) => b.text ?? '').join('\n').trim();
   const match = text.match(/\{[\s\S]*\}/);
-  if (!match) return json({ error: 'Model did not return JSON', raw: text }, 502);
+  if (!match) return json({ error: 'Model did not return JSON', raw: text, stop_reason: data?.stop_reason }, 502);
 
   try {
     const extracted = JSON.parse(match[0]);

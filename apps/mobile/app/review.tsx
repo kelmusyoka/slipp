@@ -1,28 +1,58 @@
-import { useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, Image } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, Image, ActivityIndicator } from 'react-native';
+import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { checkReclaimable } from '@slipp/logic';
-import type { DocumentType } from '@slipp/types';
+import { saveReceipt, listCategories, getReceipt, RECEIPTS_BUCKET } from '@slipp/api';
+import type { DocumentType, Category } from '@slipp/types';
 import { theme } from '../lib/theme';
-import { getCapture } from '../lib/capture-store';
+import { getCapture, resetCapture } from '../lib/capture-store';
+import { useSession } from '../lib/session';
+import { supabase } from '../lib/supabase';
 
 const CONF_THRESHOLD = 0.6;
 const money = (n: number | null | undefined) =>
   n == null ? '' : n.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const toNum = (s: string) => parseFloat(String(s).replace(/[^\d.]/g, '')) || 0;
+
+/** Decode base64 to bytes for Storage upload (atob is available in Hermes/RN 0.74+). */
+function base64ToBytes(b64: string): Uint8Array {
+  const bin = (globalThis as unknown as { atob: (s: string) => string }).atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+type FormState = {
+  document_type: DocumentType;
+  merchant_name: string;
+  receipt_date: string;
+  receipt_time: string;
+  invoice_no: string;
+  etims_invoice_no: string;
+  cu_serial: string;
+  merchant_kra_pin: string;
+  buyer_kra_pin: string;
+  subtotal: string;
+  vat_amount: string;
+  total: string;
+};
 
 /**
- * Review & edit — the key capture screen. Initialized from the OCR result
- * (merchant, Kenya tax details, VAT totals). Low-confidence fields are flagged.
+ * Review & edit — used both for a freshly captured receipt (from OCR) and for
+ * editing an existing one (when opened with ?id=...).
  */
 export default function Review() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const isEdit = !!id;
 
   const cap = getCapture();
-  const ex = cap.extracted;
+  const ex = isEdit ? null : cap.extracted;
+  const { session, businessId } = useSession();
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<FormState>({
     document_type: (ex?.document_type ?? 'tax_invoice') as DocumentType,
     merchant_name: ex?.merchant_name ?? '',
     receipt_date: ex?.receipt_date ?? '',
@@ -36,27 +66,156 @@ export default function Review() {
     vat_amount: money(ex?.vat_amount),
     total: ex?.total != null ? 'KSh ' + money(ex.total) : '',
   });
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [catId, setCatId] = useState<string | null>(null);
+  const [loadingReceipt, setLoadingReceipt] = useState(isEdit);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
   // Fields OCR was unsure about (confidence < threshold).
   const lowConfidence = new Set<string>(
     ex?.confidence
       ? Object.entries(ex.confidence).filter(([, v]) => typeof v === 'number' && v < CONF_THRESHOLD).map(([k]) => k)
       : []
   );
-  const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: keyof FormState) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const reclaim = checkReclaimable({
     document_type: form.document_type,
     etims_invoice_no: form.etims_invoice_no,
     merchant_kra_pin: form.merchant_kra_pin,
-    vat_amount: parseFloat(form.vat_amount.replace(/,/g, '')) || 0,
+    vat_amount: toNum(form.vat_amount),
   });
+
+  // Keep the category list fresh (new ones added on the Categories screen show up).
+  useFocusEffect(
+    useCallback(() => {
+      if (!businessId) return;
+      listCategories(supabase, businessId).then(setCategories).catch(() => {});
+    }, [businessId])
+  );
+
+  // Edit mode: load the existing receipt into the form.
+  useEffect(() => {
+    if (!isEdit || !id) return;
+    let active = true;
+    setLoadingReceipt(true);
+    getReceipt(supabase, id)
+      .then((r) => {
+        if (!active) return;
+        setForm({
+          document_type: r.document_type,
+          merchant_name: r.merchant_name ?? '',
+          receipt_date: r.receipt_date ?? '',
+          receipt_time: r.receipt_time ? r.receipt_time.slice(0, 5) : '',
+          invoice_no: r.invoice_no ?? '',
+          etims_invoice_no: r.etims_invoice_no ?? '',
+          cu_serial: r.cu_serial ?? '',
+          merchant_kra_pin: r.merchant_kra_pin ?? '',
+          buyer_kra_pin: r.buyer_kra_pin ?? '',
+          subtotal: money(Number(r.subtotal)),
+          vat_amount: money(Number(r.vat_amount)),
+          total: 'KSh ' + money(Number(r.total)),
+        });
+        setCatId(r.category_id);
+      })
+      .catch(() => active && setSaveError('Could not load this receipt.'))
+      .finally(() => active && setLoadingReceipt(false));
+    return () => {
+      active = false;
+    };
+  }, [id, isEdit]);
+
+  async function save() {
+    if (saving) return;
+    if (!businessId) {
+      setSaveError('Setting up your account… try again in a moment.');
+      return;
+    }
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const total = toNum(form.total);
+      const base = {
+        category_id: catId,
+        merchant_name: form.merchant_name || null,
+        merchant_kra_pin: form.merchant_kra_pin || null,
+        buyer_kra_pin: form.buyer_kra_pin || null,
+        document_type: form.document_type,
+        invoice_no: form.invoice_no || null,
+        etims_invoice_no: form.etims_invoice_no || null,
+        cu_serial: form.cu_serial || null,
+        receipt_date: form.receipt_date || null,
+        receipt_time: form.receipt_time || null,
+        subtotal: toNum(form.subtotal),
+        vat_amount: toNum(form.vat_amount),
+        total,
+        status: reclaim.valid ? ('ready' as const) : ('needs_review' as const),
+        tax_invoice_valid: reclaim.valid,
+      };
+
+      if (isEdit && id) {
+        // Update existing row; keep its image, confidence and line items as-is.
+        await saveReceipt(supabase, businessId, { id, ...base });
+        router.replace(`/receipt/${id}`);
+        return;
+      }
+
+      // New receipt: upload the photo (non-fatal) and persist OCR extras.
+      let image_path: string | undefined;
+      if (cap.imageBase64) {
+        const path = `${businessId}/${Date.now()}.jpg`;
+        const { error: upErr } = await supabase.storage
+          .from(RECEIPTS_BUCKET)
+          .upload(path, base64ToBytes(cap.imageBase64), { contentType: cap.mediaType ?? 'image/jpeg', upsert: true });
+        if (!upErr) image_path = path;
+      }
+
+      const newId = await saveReceipt(supabase, businessId, {
+        ...base,
+        created_by: session?.user.id ?? null,
+        confidence: ex?.confidence ?? {},
+        image_path,
+        line_items: (ex?.line_items ?? []).map((li) => ({
+          description: li.description,
+          quantity: li.quantity,
+          unit_price: li.unit_price,
+          line_total: li.line_total,
+          vat_amount: li.vat_amount,
+        })),
+      });
+
+      resetCapture();
+      router.replace({
+        pathname: '/save-confirm',
+        params: {
+          id: newId,
+          merchant: form.merchant_name || 'Receipt',
+          total: money(total),
+          reclaim: reclaim.valid ? String(toNum(form.vat_amount)) : '',
+        },
+      });
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : 'Could not save the receipt.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loadingReceipt) {
+    return (
+      <View style={{ flex: 1, backgroundColor: theme.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator color={theme.brand} />
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top }}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.back}><Text style={{ fontSize: 18 }}>‹</Text></Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: theme.ink }}>Review & edit</Text>
+          <Text style={{ fontSize: 16, fontWeight: '800', color: theme.ink }}>{isEdit ? 'Edit receipt' : 'Review & edit'}</Text>
           <Text style={{ fontSize: 11, color: theme.muted }}>Check the fields before saving</Text>
         </View>
         {lowConfidence.size > 0 && (
@@ -66,11 +225,11 @@ export default function Review() {
 
       <ScrollView contentContainerStyle={{ padding: 20, gap: 13 }}>
         <View style={styles.docCard}>
-          {cap.imageUri ? (
+          {!isEdit && cap.imageUri ? (
             <Image source={{ uri: cap.imageUri }} style={{ width: 58, height: 74, borderRadius: 8 }} resizeMode="cover" />
           ) : (
             <View style={{ width: 58, height: 74, backgroundColor: '#EDE9E3', borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#B4AFA6', fontSize: 9 }}>Receipt</Text>
+              <Text style={{ color: '#B4AFA6', fontSize: 16 }}>🧾</Text>
             </View>
           )}
           <View style={{ flex: 1 }}>
@@ -112,16 +271,27 @@ export default function Review() {
           <Text style={{ color: '#fff', fontSize: 19, fontWeight: '800' }}>{form.total}</Text>
         </View>
 
-        <Section title="Classify" />
-        <Pressable onPress={() => router.push('/category-picker')} style={styles.field}>
-          <Text style={styles.label}>Category</Text>
-          <Text style={{ fontSize: 13.5, color: theme.ink }}><Text style={{ color: theme.brand }}>● </Text>Groceries ›</Text>
-        </Pressable>
+        <Section title="Category" />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
+          {categories.map((c) => (
+            <Pressable key={c.id} onPress={() => setCatId(c.id)} style={[styles.catChip, catId === c.id && { borderColor: c.color, backgroundColor: '#FFF7F1' }]}>
+              <Text style={{ fontSize: 13, color: theme.ink }}><Text style={{ color: c.color }}>● </Text>{c.name}</Text>
+            </Pressable>
+          ))}
+          <Pressable onPress={() => router.push('/categories')} style={styles.catManage}>
+            <Text style={{ color: theme.brand, fontWeight: '700', fontSize: 13 }}>＋ Manage</Text>
+          </Pressable>
+        </ScrollView>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>
-        <Pressable onPress={() => router.replace('/')} style={styles.discard}><Text style={{ color: '#6B7280', fontWeight: '600' }}>Discard</Text></Pressable>
-        <Pressable onPress={() => router.push('/save-confirm')} style={styles.save}><Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>Save & sync</Text></Pressable>
+        {saveError && <Text style={styles.saveError}>{saveError}</Text>}
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Pressable onPress={() => { if (!isEdit) resetCapture(); router.back(); }} style={styles.discard}><Text style={{ color: '#6B7280', fontWeight: '600' }}>{isEdit ? 'Cancel' : 'Discard'}</Text></Pressable>
+          <Pressable onPress={save} style={[styles.save, saving && { opacity: 0.7 }]} disabled={saving}>
+            {saving ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>{isEdit ? 'Save changes' : 'Save receipt'}</Text>}
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -156,7 +326,10 @@ const styles = StyleSheet.create({
   lowTag: { backgroundColor: '#FDEFCF', borderRadius: 20, paddingHorizontal: 6, paddingVertical: 1 },
   lowTagTxt: { fontSize: 9, fontWeight: '700', color: theme.amber },
   totalCard: { backgroundColor: theme.ink, borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  footer: { flexDirection: 'row', gap: 10, padding: 20, paddingTop: 12, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: theme.line },
+  catChip: { borderWidth: 1.5, borderColor: theme.fieldBorder, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 9, backgroundColor: '#fff' },
+  catManage: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#D9D5CD', borderRadius: 20, paddingHorizontal: 13, paddingVertical: 9 },
+  footer: { gap: 10, padding: 20, paddingTop: 12, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: theme.line },
+  saveError: { color: '#C0392B', fontSize: 12.5, fontWeight: '600' },
   discard: { paddingHorizontal: 18, paddingVertical: 14, borderRadius: 12, borderWidth: 1.5, borderColor: theme.fieldBorder },
   save: { flex: 1, backgroundColor: theme.brand, alignItems: 'center', paddingVertical: 14, borderRadius: 12 },
 });

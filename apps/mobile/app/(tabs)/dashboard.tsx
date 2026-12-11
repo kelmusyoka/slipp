@@ -1,42 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, ScrollView, Animated, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, Pressable, ScrollView, Animated, StyleSheet, ActivityIndicator } from 'react-native';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { financialHealth, generateBudgetTips } from '@slipp/logic';
+import { spendByCategory, vatSummary, listBudgets } from '@slipp/api';
+import type { SpendByCategory, VatSummary, Budget } from '@slipp/types';
 import { theme, ksh } from '../../lib/theme';
-
-// Demo numbers mirror apps/web/lib/demo.ts
-type Cat = { name: string; color: string; spend: number; budget: number; prevSpend: number };
-const MONTHS = ['Oct', 'Nov', 'Dec'] as const;
-type Month = (typeof MONTHS)[number];
-const BY_MONTH: Record<Month, Cat[]> = {
-  Oct: [
-    { name: 'Groceries', color: '#F2641E', spend: 31200, budget: 30000, prevSpend: 29000 },
-    { name: 'Fuel', color: '#2F6BD6', spend: 22400, budget: 25000, prevSpend: 20000 },
-    { name: 'Utilities', color: '#B5760B', spend: 12100, budget: 15000, prevSpend: 11500 },
-    { name: 'Meals', color: '#17A673', spend: 7900, budget: 10000, prevSpend: 7000 },
-  ],
-  Nov: [
-    { name: 'Groceries', color: '#F2641E', spend: 28600, budget: 30000, prevSpend: 31200 },
-    { name: 'Fuel', color: '#2F6BD6', spend: 25100, budget: 25000, prevSpend: 22400 },
-    { name: 'Utilities', color: '#B5760B', spend: 13400, budget: 15000, prevSpend: 12100 },
-    { name: 'Meals', color: '#17A673', spend: 9200, budget: 10000, prevSpend: 7900 },
-  ],
-  Dec: [
-    { name: 'Groceries', color: '#F2641E', spend: 26900, budget: 30000, prevSpend: 28600 },
-    { name: 'Fuel', color: '#2F6BD6', spend: 27300, budget: 25000, prevSpend: 25100 },
-    { name: 'Utilities', color: '#B5760B', spend: 14700, budget: 15000, prevSpend: 13400 },
-    { name: 'Meals', color: '#17A673', spend: 11500, budget: 10000, prevSpend: 9200 },
-  ],
-};
-const VAT = { reclaimable: 11904, validCount: 14, nonCompliantCount: 6, recoverableVat: 2100 };
-const TOTAL_BUDGET = 120000;
-const TOTAL_SPEND = 86400;
+import { recentMonthKeys, monthShort } from '../../lib/dates';
+import { useSession } from '../../lib/session';
+import { supabase } from '../../lib/supabase';
 
 const R = 32;
 const CIRC = 2 * Math.PI * R;
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const num = (v: unknown) => Number(v ?? 0) || 0;
 
 function Gauge({ score }: { score: number }) {
   const anim = useRef(new Animated.Value(0)).current;
@@ -63,26 +41,74 @@ function Gauge({ score }: { score: number }) {
 export default function Dashboard() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [month, setMonth] = useState<Month>('Dec');
+  const { businessId } = useSession();
 
-  const health = useMemo(
-    () => financialHealth({
-      totalSpend: TOTAL_SPEND, totalBudget: TOTAL_BUDGET,
-      reclaimableInvoices: VAT.validCount, nonCompliantInvoices: VAT.nonCompliantCount,
-      receiptsThisMonth: 18,
-    }),
-    [],
-  );
-  const cats = BY_MONTH[month];
-  const tips = useMemo(
-    () => generateBudgetTips(
-      BY_MONTH[month].map((c) => ({ categoryId: null, ...c })),
-      { nonCompliantCount: VAT.nonCompliantCount, recoverableVat: VAT.recoverableVat },
-    ),
-    [month],
-  );
-  const maxSpend = Math.max(...cats.map((c) => Math.max(c.spend, c.budget)));
-  const pctUsed = Math.round((TOTAL_SPEND / TOTAL_BUDGET) * 100);
+  const months = useMemo(() => recentMonthKeys(3), []);
+  const [monthIdx, setMonthIdx] = useState(months.length - 1);
+  const sel = months[monthIdx] ?? months[months.length - 1]!;
+
+  const [cats, setCats] = useState<SpendByCategory[]>([]);
+  const [vat, setVat] = useState<VatSummary | null>(null);
+  const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    if (!businessId) return;
+    setLoading(true);
+    try {
+      const [c, v, b] = await Promise.all([
+        spendByCategory(supabase, businessId, sel),
+        vatSummary(supabase, businessId, sel),
+        listBudgets(supabase, businessId, sel),
+      ]);
+      setCats(c);
+      setVat(v);
+      setBudgets(b);
+    } catch {
+      setCats([]);
+      setVat(null);
+      setBudgets([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [businessId, sel]);
+
+  useEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  const budgetMap = useMemo(() => {
+    const m: Record<string, number> = {};
+    budgets.forEach((b) => { m[b.category_id ?? 'uncat'] = num(b.amount); });
+    return m;
+  }, [budgets]);
+
+  const catsView = cats.map((c) => ({
+    categoryId: c.category_id,
+    name: c.category_name ?? 'Uncategorized',
+    color: c.category_color ?? '#9A978F',
+    spend: num(c.total_spend),
+    budget: budgetMap[c.category_id ?? 'uncat'] ?? 0,
+    prevSpend: 0,
+  }));
+
+  const totalSpend = catsView.reduce((s, c) => s + c.spend, 0);
+  const totalBudget = budgets.reduce((s, b) => s + num(b.amount), 0);
+  const receiptsThisMonth = cats.reduce((s, c) => s + num(c.receipt_count), 0);
+  const validCount = num(vat?.valid_invoice_count);
+  const nonCompliant = num(vat?.non_compliant_count);
+  const reclaimable = num(vat?.reclaimable_vat);
+
+  const health = financialHealth({
+    totalSpend,
+    totalBudget,
+    reclaimableInvoices: validCount,
+    nonCompliantInvoices: nonCompliant,
+    receiptsThisMonth,
+  });
+  const tips = generateBudgetTips(catsView, { nonCompliantCount: nonCompliant, recoverableVat: 0 });
+
+  const maxSpend = Math.max(1, ...catsView.map((c) => Math.max(c.spend, c.budget)));
+  const pctUsed = totalBudget > 0 ? Math.round((totalSpend / totalBudget) * 100) : 0;
   const bandColor = health.band === 'At risk' ? '#E5604D' : health.band === 'Fair' ? '#F0A825' : '#2FBF84';
 
   return (
@@ -96,7 +122,6 @@ export default function Dashboard() {
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 20, gap: 15 }}>
-        {/* Animated health gauge */}
         <View style={styles.gaugeCard}>
           <Gauge score={health.score} />
           <View style={{ flex: 1 }}>
@@ -114,48 +139,62 @@ export default function Dashboard() {
 
         <View style={{ flexDirection: 'row', gap: 11 }}>
           <View style={styles.stat}>
-            <Text style={styles.statLbl}>SPENT · DEC</Text>
-            <Text style={styles.statVal}>{ksh(TOTAL_SPEND)}</Text>
-            <Text style={{ fontSize: 11, color: theme.green, fontWeight: '600', marginTop: 2 }}>↓ 8% vs Nov</Text>
+            <Text style={styles.statLbl}>SPENT · {monthShort(sel).toUpperCase()}</Text>
+            <Text style={styles.statVal}>{ksh(totalSpend)}</Text>
+            <Text style={{ fontSize: 11, color: theme.muted, marginTop: 2 }}>{receiptsThisMonth} receipt{receiptsThisMonth === 1 ? '' : 's'}</Text>
           </View>
           <View style={styles.stat}>
             <Text style={styles.statLbl}>VAT RECLAIMABLE</Text>
-            <Text style={styles.statVal}>{ksh(VAT.reclaimable)}</Text>
-            <Text style={{ fontSize: 11, color: theme.muted, marginTop: 2 }}>{VAT.validCount} tax invoices</Text>
+            <Text style={styles.statVal}>{ksh(reclaimable)}</Text>
+            <Text style={{ fontSize: 11, color: theme.muted, marginTop: 2 }}>{validCount} tax invoice{validCount === 1 ? '' : 's'}</Text>
           </View>
         </View>
 
         <View style={styles.card}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 11 }}>
             <Text style={{ fontSize: 14, fontWeight: '700', color: theme.ink }}>Monthly budget</Text>
-            <Text style={{ fontSize: 12, color: theme.muted }}>KSh 86.4k / 120k</Text>
+            {totalBudget > 0 && <Text style={{ fontSize: 12, color: theme.muted }}>{ksh(totalSpend)} / {ksh(totalBudget)}</Text>}
           </View>
-          <View style={styles.track10}><View style={{ width: `${pctUsed}%`, height: '100%', backgroundColor: theme.brand }} /></View>
-          <Text style={{ fontSize: 11.5, color: theme.green, fontWeight: '600', marginTop: 8 }}>{pctUsed}% used · {ksh(TOTAL_BUDGET - TOTAL_SPEND)} left for 21 days</Text>
+          {totalBudget > 0 ? (
+            <>
+              <View style={styles.track10}><View style={{ width: `${Math.min(100, pctUsed)}%`, height: '100%', backgroundColor: pctUsed > 100 ? '#E5604D' : theme.brand }} /></View>
+              <Text style={{ fontSize: 11.5, color: pctUsed > 100 ? '#E5604D' : theme.green, fontWeight: '600', marginTop: 8 }}>
+                {pctUsed}% used · {ksh(Math.max(0, totalBudget - totalSpend))} left
+              </Text>
+            </>
+          ) : (
+            <Pressable onPress={() => router.push('/budgets')}>
+              <Text style={{ fontSize: 12.5, color: theme.brand, fontWeight: '600' }}>No budget set — tap to add one ›</Text>
+            </Pressable>
+          )}
         </View>
 
-        {/* Category breakdown with month filter */}
         <View style={styles.card}>
           <Text style={{ fontSize: 14, fontWeight: '700', color: theme.ink, marginBottom: 10 }}>By category</Text>
           <View style={{ flexDirection: 'row', gap: 7, marginBottom: 12 }}>
-            {MONTHS.map((m) => (
-              <Pressable key={m} onPress={() => setMonth(m)} style={[styles.mo, month === m && styles.moOn]}>
-                <Text style={[styles.moTxt, month === m && { color: '#fff' }]}>{m}</Text>
+            {months.map((m, i) => (
+              <Pressable key={m} onPress={() => setMonthIdx(i)} style={[styles.mo, monthIdx === i && styles.moOn]}>
+                <Text style={[styles.moTxt, monthIdx === i && { color: '#fff' }]}>{monthShort(m)}</Text>
               </Pressable>
             ))}
           </View>
-          {cats.map((c) => (
-            <View key={c.name} style={{ marginBottom: 12 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 }}>
-                <Text style={{ fontSize: 12.5, fontWeight: '600', color: theme.ink }}><Text style={{ color: c.color }}>● </Text>{c.name}</Text>
-                <Text style={{ fontSize: 12.5, color: '#6B7280' }}>{ksh(c.spend)}</Text>
+          {loading ? (
+            <ActivityIndicator color={theme.brand} style={{ marginVertical: 16 }} />
+          ) : catsView.length === 0 ? (
+            <Text style={{ fontSize: 12.5, color: theme.muted, paddingVertical: 8 }}>No expenses in {monthShort(sel)} yet.</Text>
+          ) : (
+            catsView.map((c) => (
+              <View key={c.categoryId ?? c.name} style={{ marginBottom: 12 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 }}>
+                  <Text style={{ fontSize: 12.5, fontWeight: '600', color: theme.ink }}><Text style={{ color: c.color }}>● </Text>{c.name}</Text>
+                  <Text style={{ fontSize: 12.5, color: '#6B7280' }}>{ksh(c.spend)}</Text>
+                </View>
+                <View style={styles.track7}><View style={{ width: `${(c.spend / maxSpend) * 100}%`, height: '100%', backgroundColor: c.color }} /></View>
               </View>
-              <View style={styles.track7}><View style={{ width: `${(c.spend / maxSpend) * 100}%`, height: '100%', backgroundColor: c.color }} /></View>
-            </View>
-          ))}
+            ))
+          )}
         </View>
 
-        {/* Budget tips */}
         <View style={styles.tips}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 11 }}>
             <View style={styles.tipIc}><Text style={{ color: '#fff', fontWeight: '800' }}>★</Text></View>

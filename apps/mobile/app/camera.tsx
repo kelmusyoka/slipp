@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native';
 import { CameraView, useCameraPermissions, type FlashMode } from 'expo-camera';
-import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../lib/theme';
 import { setCapture, resetCapture } from '../lib/capture-store';
+import { uploadReceiptFromLibrary } from '../lib/upload';
 
 /** Capture a receipt with the camera (or pick from the library), then send it to OCR. */
 export default function Camera() {
@@ -43,13 +43,8 @@ export default function Camera() {
     }
   }
 
-  async function pickFromLibrary() {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], base64: true, quality: 0.5 });
-    const asset = res.assets?.[0];
-    if (res.canceled || !asset?.base64) return;
-    resetCapture();
-    setCapture({ imageUri: asset.uri, imageBase64: asset.base64, mediaType: asset.mimeType ?? 'image/jpeg' });
-    router.push('/processing');
+  function pickFromLibrary() {
+    return uploadReceiptFromLibrary(router);
   }
 
   return (

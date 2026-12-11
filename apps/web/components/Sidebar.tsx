@@ -7,6 +7,7 @@ const NAV = [
   { href: '/analytics', label: '◴ Analytics' },
   { href: '/budgets', label: '◷ Budgets' },
   { href: '/receipts', label: '🧾 Receipts' },
+  { href: '/categories', label: '🏷️ Categories' },
   { href: '/vat', label: '% VAT / Tax' },
   { href: '/reports', label: '⤓ Reports' },
   { href: '/integrations', label: '⇄ Integrations' },

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../lib/theme';
 import { getCapture, setCapture } from '../lib/capture-store';
 import { extractReceipt } from '../lib/extract';
+import { uploadReceiptFromLibrary } from '../lib/upload';
 
 /** Calls the OCR edge function on the captured image, then goes to Review. */
 export default function Processing() {
@@ -48,6 +49,9 @@ export default function Processing() {
           <Text style={styles.errTitle}>Couldn't read that one</Text>
           <Text style={styles.errSub}>{error}</Text>
           <Pressable onPress={() => router.replace('/camera')} style={styles.primary}><Text style={styles.primaryTxt}>Try again</Text></Pressable>
+          <Pressable onPress={() => uploadReceiptFromLibrary(router)} style={{ marginTop: 16 }}>
+            <Text style={styles.secondary}>Upload a photo instead</Text>
+          </Pressable>
           <Pressable onPress={() => { setCapture({ extracted: null }); router.replace('/review'); }} style={{ marginTop: 14 }}>
             <Text style={styles.secondary}>Enter details manually</Text>
           </Pressable>

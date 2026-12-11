@@ -67,6 +67,25 @@ export async function listCategories(sb: SupabaseClient, businessId: string): Pr
   return data as Category[];
 }
 
+export async function createCategory(
+  sb: SupabaseClient,
+  businessId: string,
+  input: { name: string; color: string; icon?: string | null }
+): Promise<Category> {
+  const { data, error } = await sb
+    .from('categories')
+    .insert({ business_id: businessId, name: input.name, color: input.color, icon: input.icon ?? null })
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data as Category;
+}
+
+export async function deleteCategory(sb: SupabaseClient, id: string): Promise<void> {
+  const { error } = await sb.from('categories').delete().eq('id', id);
+  if (error) throw error;
+}
+
 export async function spendByCategory(sb: SupabaseClient, businessId: string, month: string): Promise<SpendByCategory[]> {
   const { data, error } = await sb
     .from('v_spend_by_category')

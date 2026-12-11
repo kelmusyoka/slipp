@@ -3,6 +3,8 @@ import { View, Text, Pressable, ScrollView, Switch, StyleSheet } from 'react-nat
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../../lib/theme';
+import { useSession } from '../../lib/session';
+import { supabase } from '../../lib/supabase';
 
 interface RowProps { icon: string; bg: string; title: string; sub: string; subColor?: string; onPress?: () => void; right?: React.ReactNode; danger?: boolean; last?: boolean }
 
@@ -31,7 +33,9 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 export default function Settings() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { session } = useSession();
   const [notif, setNotif] = useState(true);
+  const email = session?.user?.email ?? '';
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top }}>
       <View style={{ padding: 20, paddingBottom: 10, backgroundColor: '#fff' }}>
@@ -41,17 +45,14 @@ export default function Settings() {
         <View style={styles.profile}>
           <View style={styles.avatar}><Text style={{ color: '#fff', fontWeight: '800' }}>AM</Text></View>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 15, fontWeight: '700', color: '#fff' }}>Amina Mwangi</Text>
-            <Text style={{ fontSize: 11.5, color: theme.muted }}>Duka Labs Ltd · PIN P051234567X</Text>
-          </View>
-          <View style={{ backgroundColor: 'rgba(242,100,30,0.2)', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 4 }}>
-            <Text style={{ fontSize: 10, fontWeight: '700', color: theme.brand }}>PRO</Text>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: '#fff' }}>{email || 'Signed in'}</Text>
+            <Text style={{ fontSize: 11.5, color: theme.muted }}>Your Slipp account</Text>
           </View>
         </View>
 
         <Group label="BUSINESS">
           <Row icon="🏢" bg="#FFF0E6" title="Business profile" sub="Name, KRA PIN, VAT status" onPress={() => router.push('/profile-setup')} />
-          <Row icon="🏷️" bg="#E7F0FF" title="Categories & rules" sub="Auto-categorise by merchant" onPress={() => {}} />
+          <Row icon="🏷️" bg="#E7F0FF" title="Categories" sub="Add or remove expense categories" onPress={() => router.push('/categories')} />
           <Row icon="💱" bg="#E3F5EC" title="Currency & tax" sub="KES · VAT 16% default" onPress={() => {}} last />
         </Group>
 
@@ -65,7 +66,7 @@ export default function Settings() {
         <Group label="ACCOUNT">
           <Row icon="⭐" bg="#FFF0E6" title="Subscription" sub="Pro · KSh 1,500/mo · renews 1 Jan" onPress={() => {}} />
           <Row icon="❓" bg="#E3F5EC" title="Help & support" sub="Guides, contact us" onPress={() => {}} />
-          <Row icon="↪️" bg="#FDECEC" title="Sign out" sub="" danger onPress={() => router.replace('/onboarding')} last />
+          <Row icon="↪️" bg="#FDECEC" title="Sign out" sub="" danger onPress={() => supabase.auth.signOut()} last />
         </Group>
       </ScrollView>
     </View>
