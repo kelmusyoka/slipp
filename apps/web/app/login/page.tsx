@@ -1,10 +1,51 @@
-import Link from 'next/link';
-import type { CSSProperties } from 'react';
+'use client';
+
+import { useState, type CSSProperties } from 'react';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
 
 const fld: CSSProperties = { border: '1.5px solid #E8E6E1', borderRadius: 11, padding: '13px 14px', fontSize: 14.5, width: '100%', boxSizing: 'border-box' };
 const lbl: CSSProperties = { fontSize: 12.5, fontWeight: 600, color: '#6B7280', display: 'block', marginBottom: 7 };
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [supabase] = useState(() => createClient());
+  const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const creds = { email: email.trim(), password };
+      if (mode === 'up') {
+        const { error: err } = await supabase.auth.signUp(creds);
+        if (err) throw err;
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) {
+          setNotice('Account created. Check your email to confirm, then sign in.');
+          return;
+        }
+      } else {
+        const { error: err } = await supabase.auth.signInWithPassword(creds);
+        if (err) throw err;
+      }
+      router.push('/receipts');
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', flexWrap: 'wrap' }}>
       <div style={{ flex: '1 1 520px', minWidth: 0, background: 'var(--ink)', color: '#fff', padding: '72px 64px', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
@@ -30,23 +71,28 @@ export default function LoginPage() {
       </div>
 
       <div style={{ flex: '1 1 520px', minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 64 }}>
-        <div style={{ width: '100%', maxWidth: 400 }}>
-          <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.4px' }}>Sign in to your dashboard</div>
-          <div style={{ fontSize: 14, color: 'var(--muted)', margin: '6px 0 30px' }}>Welcome back to Duka Labs Ltd</div>
+        <form onSubmit={submit} style={{ width: '100%', maxWidth: 400 }}>
+          <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.4px' }}>{mode === 'in' ? 'Sign in to your dashboard' : 'Create your account'}</div>
+          <div style={{ fontSize: 14, color: 'var(--muted)', margin: '6px 0 30px' }}>Snap receipts, track spend, stay KRA-ready.</div>
 
           <label style={lbl} htmlFor="email">Work email</label>
-          <input id="email" style={{ ...fld, marginBottom: 18 }} defaultValue="amina@dukalabs.co.ke" />
+          <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" style={{ ...fld, marginBottom: 18 }} />
           <label style={lbl} htmlFor="password">Password</label>
-          <input id="password" type="password" style={{ ...fld, marginBottom: 12 }} defaultValue="password" />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, fontSize: 13 }}>
-            <label style={{ color: '#6B7280', display: 'flex', alignItems: 'center', gap: 7 }}><input type="checkbox" defaultChecked /> Keep me signed in</label>
-            <span style={{ color: 'var(--brand)', fontWeight: 600 }}>Forgot?</span>
-          </div>
-          <Link href="/overview" style={{ display: 'block', background: 'var(--brand)', color: '#fff', textAlign: 'center', padding: 15, borderRadius: 12, fontSize: 15, fontWeight: 700 }}>Sign in</Link>
+          <input id="password" type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" style={{ ...fld, marginBottom: 14 }} />
+
+          {error && <div style={{ color: '#C0392B', fontSize: 13, marginBottom: 12 }}>{error}</div>}
+          {notice && <div style={{ color: 'var(--green)', fontSize: 13, marginBottom: 12 }}>{notice}</div>}
+
+          <button type="submit" disabled={busy} style={{ display: 'block', width: '100%', background: 'var(--brand)', color: '#fff', textAlign: 'center', padding: 15, borderRadius: 12, fontSize: 15, fontWeight: 700, border: 'none', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1 }}>
+            {busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : 'Create account'}
+          </button>
           <div style={{ textAlign: 'center', fontSize: 13.5, color: 'var(--muted)', marginTop: 18 }}>
-            New to Slipp? <span style={{ color: 'var(--brand)', fontWeight: 600 }}>Create a business account</span>
+            {mode === 'in' ? 'New to Slipp? ' : 'Already have an account? '}
+            <button type="button" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setError(null); setNotice(null); }} style={{ color: 'var(--brand)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', fontSize: 13.5 }}>
+              {mode === 'in' ? 'Create a business account' : 'Sign in'}
+            </button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
   );
