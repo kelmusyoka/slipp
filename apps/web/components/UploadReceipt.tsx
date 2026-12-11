@@ -1,7 +1,10 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import type { ExtractedReceipt } from '@slipp/types';
+import { useRouter } from 'next/navigation';
+import type { ExtractedReceipt, Receipt } from '@slipp/types';
+import { ensureBusiness, saveReceipt } from '@slipp/api';
+import { checkReclaimable } from '@slipp/logic';
 import { createClient } from '@/lib/supabase/client';
 
 const BRAND = '#F2641E';
@@ -23,11 +26,15 @@ const money = (n: number | null | undefined) =>
   n == null ? '—' : `KSh ${n.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export function UploadReceipt() {
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [supabase] = useState(() => createClient());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ExtractedReceipt | null>(null);
   const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -37,9 +44,9 @@ export function UploadReceipt() {
     setBusy(true);
     setError(null);
     setResult(null);
+    setSaved(false);
     try {
       const { base64, mediaType } = await fileToBase64(file);
-      const supabase = createClient();
       const { data, error: fnErr } = await supabase.functions.invoke('extract-receipt', {
         body: { image_base64: base64, media_type: mediaType },
       });
@@ -50,6 +57,49 @@ export function UploadReceipt() {
       setError(err instanceof Error ? err.message : 'Could not read the receipt.');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onSave() {
+    if (!result || saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const reclaim = checkReclaimable({
+        document_type: result.document_type,
+        etims_invoice_no: result.etims_invoice_no,
+        cu_serial: result.cu_serial,
+        merchant_kra_pin: result.merchant_kra_pin,
+        vat_amount: result.vat_amount,
+      });
+      const businessId = await ensureBusiness(supabase);
+      await saveReceipt(supabase, businessId, {
+        merchant_name: result.merchant_name,
+        merchant_kra_pin: result.merchant_kra_pin,
+        buyer_kra_pin: result.buyer_kra_pin,
+        document_type: result.document_type,
+        invoice_no: result.invoice_no,
+        etims_invoice_no: result.etims_invoice_no,
+        cu_serial: result.cu_serial,
+        receipt_date: result.receipt_date,
+        receipt_time: result.receipt_time,
+        subtotal: result.subtotal,
+        vat_rate: result.vat_rate,
+        vat_amount: result.vat_amount,
+        total: result.total,
+        currency: result.currency,
+        payment_method: result.payment_method,
+        confidence: result.confidence as Receipt['confidence'],
+        status: reclaim.valid ? 'ready' : 'needs_review',
+        tax_invoice_valid: reclaim.valid,
+        line_items: result.line_items as Array<Record<string, unknown>>,
+      });
+      setSaved(true);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the receipt.');
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -121,9 +171,16 @@ export function UploadReceipt() {
                     ))}
                   </div>
                 )}
-                <p style={{ fontSize: 12, color: '#8A877F', marginTop: 10 }}>
-                  Saving from the web needs sign-in — coming next. For now, save receipts from the mobile app.
-                </p>
+                {saved ? (
+                  <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, background: '#E3F5EC', borderRadius: 10, padding: '12px 14px' }}>
+                    <span style={{ color: 'var(--green)', fontWeight: 700, fontSize: 13.5 }}>✓ Saved to your receipts</span>
+                    <button onClick={() => { setOpen(false); router.push('/receipts'); }} style={{ background: 'transparent', border: 'none', color: BRAND, fontWeight: 700, cursor: 'pointer', fontSize: 13.5 }}>View receipts →</button>
+                  </div>
+                ) : (
+                  <button onClick={onSave} disabled={saving} style={{ marginTop: 10, background: BRAND, color: '#fff', border: 'none', borderRadius: 10, padding: '13px 16px', fontWeight: 700, fontSize: 14.5, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1 }}>
+                    {saving ? 'Saving…' : 'Save to receipts'}
+                  </button>
+                )}
               </div>
             )}
           </div>

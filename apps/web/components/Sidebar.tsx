@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
 
 const NAV = [
   { href: '/overview', label: '◱ Overview' },
@@ -16,6 +17,14 @@ const NAV = [
 
 export function Sidebar() {
   const path = usePathname();
+  const router = useRouter();
+
+  async function signOut() {
+    await createClient().auth.signOut();
+    router.push('/login');
+    router.refresh();
+  }
+
   return (
     <aside
       style={{
@@ -49,10 +58,15 @@ export function Sidebar() {
           </Link>
         );
       })}
-      <div style={{ marginTop: 'auto', background: 'var(--ink)', color: '#fff', borderRadius: 13, padding: 13 }}>
-        <div style={{ fontSize: 12.5, fontWeight: 700 }}>3 receipts unsynced</div>
-        <Link href="/integrations"><div style={{ fontSize: 11, color: 'var(--brand)', fontWeight: 600, marginTop: 4 }}>Review sync →</div></Link>
-      </div>
+      <button
+        onClick={signOut}
+        style={{
+          marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 11, padding: '10px 13px', borderRadius: 11,
+          fontSize: 14, fontWeight: 600, color: 'var(--muted)', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left',
+        }}
+      >
+        ↪ Sign out
+      </button>
     </aside>
   );
 }

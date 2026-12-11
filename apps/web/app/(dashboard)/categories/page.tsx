@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
 import type { Category } from '@slipp/types';
 import { ensureBusiness, listCategories, createCategory, deleteCategory } from '@slipp/api';
 import { createClient } from '@/lib/supabase/client';
@@ -12,36 +11,16 @@ const INK = '#1A1A18';
 
 export default function CategoriesPage() {
   const [supabase] = useState(() => createClient());
-  const [session, setSession] = useState<Session | null>(null);
-  const [ready, setReady] = useState(false);
-
   const [cats, setCats] = useState<Category[]>([]);
   const [businessId, setBusinessId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
   const [name, setName] = useState('');
   const [color, setColor] = useState<string>(PALETTE[0]!);
   const [busy, setBusy] = useState(false);
 
-  // Auth form
-  const [mode, setMode] = useState<'in' | 'up'>('in');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [authErr, setAuthErr] = useState<string | null>(null);
-  const [authNotice, setAuthNotice] = useState<string | null>(null);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setReady(true);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => sub.subscription.unsubscribe();
-  }, [supabase]);
-
   const load = useCallback(async () => {
-    if (!session) return;
     setLoading(true);
     setErr(null);
     try {
@@ -53,30 +32,9 @@ export default function CategoriesPage() {
     } finally {
       setLoading(false);
     }
-  }, [session, supabase]);
+  }, [supabase]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  async function signIn() {
-    setAuthErr(null);
-    setAuthNotice(null);
-    try {
-      const creds = { email: email.trim(), password };
-      if (mode === 'up') {
-        const { error } = await supabase.auth.signUp(creds);
-        if (error) throw error;
-        const { data } = await supabase.auth.getSession();
-        if (!data.session) setAuthNotice('Account created. Check your email to confirm, then sign in.');
-      } else {
-        const { error } = await supabase.auth.signInWithPassword(creds);
-        if (error) throw error;
-      }
-    } catch (e) {
-      setAuthErr(e instanceof Error ? e.message : 'Something went wrong');
-    }
-  }
+  useEffect(() => { load(); }, [load]);
 
   async function add() {
     const trimmed = name.trim();
@@ -104,42 +62,18 @@ export default function CategoriesPage() {
     }
   }
 
-  if (!ready) return <p style={{ color: 'var(--muted)' }}>Loading…</p>;
-
-  // Not signed in → inline sign-in (category changes require an authenticated user).
-  if (!session) {
-    return (
-      <div style={{ maxWidth: 380 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 800, color: INK }}>Categories</h1>
-        <p style={{ color: 'var(--muted)', marginTop: 6 }}>Sign in to manage your categories.</p>
-        <div style={{ marginTop: 18, display: 'grid', gap: 10 }}>
-          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="you@example.com" style={inp} />
-          <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="Password" style={inp} />
-          {authErr && <p style={{ color: '#C0392B', fontSize: 13 }}>{authErr}</p>}
-          {authNotice && <p style={{ color: '#17A673', fontSize: 13 }}>{authNotice}</p>}
-          <button onClick={signIn} style={{ ...btn, background: BRAND, color: '#fff' }}>{mode === 'in' ? 'Sign in' : 'Create account'}</button>
-          <button onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setAuthErr(null); setAuthNotice(null); }} style={{ ...btn, background: 'transparent', color: 'var(--muted)' }}>
-            {mode === 'in' ? 'New to Slipp? Create an account' : 'Already have an account? Sign in'}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   const custom = cats.filter((c) => c.business_id !== null);
   const defaults = cats.filter((c) => c.business_id === null);
 
   return (
     <div style={{ maxWidth: 560 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1 style={{ fontSize: 24, fontWeight: 800, color: INK }}>Categories</h1>
-        <button onClick={() => supabase.auth.signOut()} style={{ ...btn, background: 'transparent', color: 'var(--muted)', padding: '6px 10px' }}>Sign out</button>
-      </div>
+      <div style={{ fontSize: 13, color: 'var(--muted)' }}>Organise your spending</div>
+      <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.4px', color: INK, margin: '2px 0 0' }}>Categories</h1>
 
       <div style={card}>
         <div style={{ fontSize: 13, fontWeight: 700, color: INK, marginBottom: 10 }}>New category</div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Marketing" style={{ ...inp, flex: '1 1 200px' }} />
+          <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add(); }} placeholder="e.g. Marketing" style={{ ...inp, flex: '1 1 200px' }} />
           <button onClick={add} disabled={!name.trim() || busy} style={{ ...btn, background: BRAND, color: '#fff', opacity: !name.trim() || busy ? 0.5 : 1 }}>Add</button>
         </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 11, flexWrap: 'wrap' }}>
