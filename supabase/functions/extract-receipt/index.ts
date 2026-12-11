@@ -11,7 +11,7 @@
 
 import { corsHeaders, json } from '../_shared/cors.ts';
 
-const MODEL = 'claude-opus-4-8';
+const MODEL = 'claude-sonnet-5-5';
 
 const SYSTEM_PROMPT = `You extract structured data from a photographed receipt or tax invoice for a Kenyan business expense app.
 Return ONLY valid JSON matching this TypeScript type, no prose:

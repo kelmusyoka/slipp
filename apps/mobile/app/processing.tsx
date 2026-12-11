@@ -1,65 +1,86 @@
-import { useEffect, useRef } from 'react';
-import { View, Text, Pressable, Animated, StyleSheet, type DimensionValue } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { View, Text, Pressable, Animated, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../lib/theme';
+import { getCapture, setCapture } from '../lib/capture-store';
+import { extractReceipt } from '../lib/extract';
 
+/** Calls the OCR edge function on the captured image, then goes to Review. */
 export default function Processing() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const progress = useRef(new Animated.Value(0)).current;
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Animated.timing(progress, { toValue: 1, duration: 2600, useNativeDriver: false }).start();
-    const t = setTimeout(() => router.replace('/review'), 2800);
-    return () => clearTimeout(t);
-  }, [progress, router]);
+    Animated.timing(progress, { toValue: 0.9, duration: 4000, useNativeDriver: false }).start();
+    let cancelled = false;
 
-  const width = progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '86%'] });
+    (async () => {
+      const cap = getCapture();
+      if (!cap.imageBase64) {
+        router.replace('/review');
+        return;
+      }
+      try {
+        const extracted = await extractReceipt(cap.imageBase64, cap.mediaType);
+        if (cancelled) return;
+        setCapture({ extracted, error: undefined });
+        Animated.timing(progress, { toValue: 1, duration: 250, useNativeDriver: false }).start(() => {
+          if (!cancelled) router.replace('/review');
+        });
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Could not read the receipt.');
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, []);
+
+  const width = progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
+
+  if (error) {
+    return (
+      <View style={[styles.root, { paddingTop: insets.top }]}>
+        <View style={styles.center}>
+          <Text style={{ fontSize: 40 }}>⚠️</Text>
+          <Text style={styles.errTitle}>Couldn't read that one</Text>
+          <Text style={styles.errSub}>{error}</Text>
+          <Pressable onPress={() => router.replace('/camera')} style={styles.primary}><Text style={styles.primaryTxt}>Try again</Text></Pressable>
+          <Pressable onPress={() => { setCapture({ extracted: null }); router.replace('/review'); }} style={{ marginTop: 14 }}>
+            <Text style={styles.secondary}>Enter details manually</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
 
   return (
-    <View style={styles.root}>
-      <View style={styles.paper}>
-        {([['70%', 9], ['50%', 6], ['90%', 5], ['85%', 5], ['88%', 5], ['60%', 5], ['72%', 8]] as Array<[DimensionValue, number]>).map(([w, h], i) => (
-          <View key={i} style={{ width: w, height: h, backgroundColor: '#E2DED6', borderRadius: 2, marginBottom: 8 }} />
-        ))}
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+      <View style={styles.center}>
+        <View style={styles.paper} />
+        <Text style={styles.title}>Reading your receipt…</Text>
+        <Text style={styles.sub}>Extracting fields & Kenyan tax details</Text>
+        <View style={styles.track}><Animated.View style={[styles.fill, { width }]} /></View>
+        <Text style={styles.note}>This can take a few seconds</Text>
       </View>
-      <Text style={styles.title}>Reading your receipt…</Text>
-      <Text style={styles.sub}>Extracting fields & Kenyan tax details</Text>
-      <View style={styles.track}><Animated.View style={[styles.fill, { width }]} /></View>
-      <View style={{ gap: 14, width: '100%', maxWidth: 280 }}>
-        <Step done label="Detected merchant & date" />
-        <Step done label="Read ETIMS & control unit no." />
-        <Step label="Calculating VAT & totals…" />
-      </View>
-      <Pressable onPress={() => router.replace('/review')} style={[styles.skip, { bottom: insets.bottom + 26 }]}>
-        <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13.5 }}>Continue to review →</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-function Step({ label, done }: { label: string; done?: boolean }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      {done ? (
-        <View style={styles.tick}><Text style={{ color: '#fff', fontSize: 12, fontWeight: '800' }}>✓</Text></View>
-      ) : (
-        <View style={styles.spinner} />
-      )}
-      <Text style={{ fontSize: 13.5, color: '#E7E6E1' }}>{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: theme.ink, alignItems: 'center', justifyContent: 'center', padding: 30 },
-  paper: { width: 188, height: 256, backgroundColor: '#F3F1EC', borderRadius: 8, padding: 14 },
-  title: { color: '#fff', fontSize: 21, fontWeight: '800', marginTop: 30, marginBottom: 6 },
+  root: { flex: 1, backgroundColor: theme.ink },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 30 },
+  paper: { width: 150, height: 200, backgroundColor: '#2A2A28', borderRadius: 10, marginBottom: 30 },
+  title: { color: '#fff', fontSize: 21, fontWeight: '800', marginBottom: 6 },
   sub: { color: theme.muted, fontSize: 13.5, marginBottom: 26, textAlign: 'center' },
-  track: { width: '100%', maxWidth: 280, height: 6, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 6, overflow: 'hidden', marginBottom: 26 },
+  track: { width: '100%', maxWidth: 280, height: 6, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 6, overflow: 'hidden', marginBottom: 16 },
   fill: { height: '100%', backgroundColor: theme.brand, borderRadius: 6 },
-  tick: { width: 22, height: 22, borderRadius: 11, backgroundColor: theme.green, alignItems: 'center', justifyContent: 'center' },
-  spinner: { width: 22, height: 22, borderRadius: 11, borderWidth: 2.5, borderColor: theme.brand, borderTopColor: 'transparent' },
-  skip: { position: 'absolute', left: 30, right: 30, backgroundColor: theme.brand, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  note: { color: theme.muted, fontSize: 12 },
+  errTitle: { color: '#fff', fontSize: 20, fontWeight: '800', marginTop: 10, marginBottom: 6 },
+  errSub: { color: theme.muted, fontSize: 13.5, textAlign: 'center', marginBottom: 24, lineHeight: 19 },
+  primary: { backgroundColor: theme.brand, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 14 },
+  primaryTxt: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  secondary: { color: '#CFCEC9', fontSize: 14, fontWeight: '600' },
 });
