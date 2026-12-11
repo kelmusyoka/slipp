@@ -1,42 +1,54 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { checkReclaimable } from '@slipp/logic';
+import type { DocumentType } from '@slipp/types';
 import { theme } from '../lib/theme';
+import { getCapture } from '../lib/capture-store';
+
+const CONF_THRESHOLD = 0.6;
+const money = (n: number | null | undefined) =>
+  n == null ? '' : n.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
- * Review & edit — the key capture screen. Mirrors the prototype:
- * document type, merchant, Kenya tax details (ETIMS, CU serial, KRA PINs),
- * line items, VAT totals, classification. Low-confidence fields are flagged.
+ * Review & edit — the key capture screen. Initialized from the OCR result
+ * (merchant, Kenya tax details, VAT totals). Low-confidence fields are flagged.
  */
 export default function Review() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
+  const cap = getCapture();
+  const ex = cap.extracted;
+
   const [form, setForm] = useState({
-    document_type: 'tax_invoice' as const,
-    merchant_name: 'Naivas Supermarket',
-    receipt_date: '09 Dec 2026',
-    receipt_time: '14:32',
-    invoice_no: 'INV-0092418',
-    etims_invoice_no: '0240081234000045',
-    cu_serial: 'KRACU0300000123',
-    merchant_kra_pin: 'P051987654Z',
-    buyer_kra_pin: 'P051234567X',
-    subtotal: '3,664.00',
-    vat_amount: '586.00',
-    total: 'KSh 4,250.00',
+    document_type: (ex?.document_type ?? 'tax_invoice') as DocumentType,
+    merchant_name: ex?.merchant_name ?? '',
+    receipt_date: ex?.receipt_date ?? '',
+    receipt_time: ex?.receipt_time ?? '',
+    invoice_no: ex?.invoice_no ?? '',
+    etims_invoice_no: ex?.etims_invoice_no ?? '',
+    cu_serial: ex?.cu_serial ?? '',
+    merchant_kra_pin: ex?.merchant_kra_pin ?? '',
+    buyer_kra_pin: ex?.buyer_kra_pin ?? '',
+    subtotal: money(ex?.subtotal),
+    vat_amount: money(ex?.vat_amount),
+    total: ex?.total != null ? 'KSh ' + money(ex.total) : '',
   });
   // Fields OCR was unsure about (confidence < threshold).
-  const lowConfidence = new Set(['invoice_no', 'cu_serial']);
+  const lowConfidence = new Set<string>(
+    ex?.confidence
+      ? Object.entries(ex.confidence).filter(([, v]) => typeof v === 'number' && v < CONF_THRESHOLD).map(([k]) => k)
+      : []
+  );
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const reclaim = checkReclaimable({
     document_type: form.document_type,
     etims_invoice_no: form.etims_invoice_no,
     merchant_kra_pin: form.merchant_kra_pin,
-    vat_amount: 586,
+    vat_amount: parseFloat(form.vat_amount.replace(/,/g, '')) || 0,
   });
 
   return (
@@ -54,9 +66,13 @@ export default function Review() {
 
       <ScrollView contentContainerStyle={{ padding: 20, gap: 13 }}>
         <View style={styles.docCard}>
-          <View style={{ width: 58, height: 74, backgroundColor: '#EDE9E3', borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: '#B4AFA6', fontSize: 9 }}>Receipt</Text>
-          </View>
+          {cap.imageUri ? (
+            <Image source={{ uri: cap.imageUri }} style={{ width: 58, height: 74, borderRadius: 8 }} resizeMode="cover" />
+          ) : (
+            <View style={{ width: 58, height: 74, backgroundColor: '#EDE9E3', borderRadius: 8, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: '#B4AFA6', fontSize: 9 }}>Receipt</Text>
+            </View>
+          )}
           <View style={{ flex: 1 }}>
             <View style={{ backgroundColor: reclaim.valid ? '#E3F5EC' : '#FDECEC', alignSelf: 'flex-start', borderRadius: 20, paddingHorizontal: 8, paddingVertical: 2 }}>
               <Text style={{ fontSize: 9, fontWeight: '700', color: reclaim.valid ? theme.green : '#C0392B' }}>
@@ -64,7 +80,9 @@ export default function Review() {
               </Text>
             </View>
             <Text style={{ fontSize: 11, color: theme.muted, marginTop: 7 }}>Document type</Text>
-            <Text style={{ fontSize: 13.5, fontWeight: '600', color: theme.ink, marginTop: 2 }}>Tax invoice (ETIMS)</Text>
+            <Text style={{ fontSize: 13.5, fontWeight: '600', color: theme.ink, marginTop: 2 }}>
+              {form.document_type === 'tax_invoice' ? 'Tax invoice (ETIMS)' : form.document_type === 'proforma' ? 'Proforma invoice' : 'Receipt / till slip'}
+            </Text>
           </View>
         </View>
 
