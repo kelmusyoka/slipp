@@ -1,9 +1,9 @@
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { Text, type ColorValue } from 'react-native';
 import { theme } from '../../lib/theme';
 
 function icon(label: string) {
-  return ({ color }: { color: string }) => <Text style={{ color, fontSize: 18 }}>{label}</Text>;
+  return ({ color }: { color: ColorValue }) => <Text style={{ color, fontSize: 18 }}>{label}</Text>;
 }
 
 export default function TabsLayout() {
