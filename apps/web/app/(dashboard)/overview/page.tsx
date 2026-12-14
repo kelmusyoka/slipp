@@ -1,12 +1,18 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { financialHealth, generateBudgetTips } from '@slipp/logic';
-import { ensureBusiness, spendByCategory, listBudgets, vatSummary, monthlySpend } from '@slipp/api';
-import type { SpendByCategory, Budget, VatSummary, MonthlySpend } from '@slipp/types';
+import { ensureBusiness, spendByCategory, listBudgets, vatSummary, monthlySpend, listReceipts, listCategories } from '@slipp/api';
+import type { SpendByCategory, Budget, VatSummary, MonthlySpend, Receipt, Category } from '@slipp/types';
 import { createClient } from '@/lib/supabase/client';
 import { recentMonthKeys, prevMonthKey, monthShort } from '@/lib/dates';
 
 const ksh = (n: number) => 'KSh ' + Math.round(n).toLocaleString('en-KE');
+const fmtDate = (d: string | null) => (d ? new Date(d + 'T00:00:00').toLocaleDateString('en-KE', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
+const PAY: Record<string, string> = { mpesa: 'M-PESA', cash: 'Cash', card: 'Card', bank: 'Bank' };
+const th: CSSProperties = { textAlign: 'left', fontSize: 11.5, color: 'var(--muted)', fontWeight: 700, padding: '0 14px 12px', letterSpacing: '.3px' };
+const td: CSSProperties = { padding: '12px 14px', fontSize: 13.5, borderTop: '1px solid #F0EEE9', verticalAlign: 'middle' };
 
 export default function OverviewPage() {
   const [supabase] = useState(() => createClient());
@@ -18,6 +24,8 @@ export default function OverviewPage() {
   const [budgetsByMonth, setBudgetsByMonth] = useState<Record<string, Budget[]>>({});
   const [vatByMonth, setVatByMonth] = useState<Record<string, VatSummary | null>>({});
   const [monthly, setMonthly] = useState<MonthlySpend[]>([]);
+  const [recent, setRecent] = useState<Receipt[]>([]);
+  const [catMap, setCatMap] = useState<Record<string, Category>>({});
 
   const [mounted, setMounted] = useState(false);
   const [score, setScore] = useState(0);
@@ -26,16 +34,20 @@ export default function OverviewPage() {
     setLoading(true);
     try {
       const businessId = await ensureBusiness(supabase);
-      const [spendArr, budgetArr, vatArr, mon] = await Promise.all([
+      const [spendArr, budgetArr, vatArr, mon, allReceipts, cats] = await Promise.all([
         Promise.all(months.map((m) => spendByCategory(supabase, businessId, m))),
         Promise.all(months.map((m) => listBudgets(supabase, businessId, m))),
         Promise.all(months.map((m) => vatSummary(supabase, businessId, m))),
         monthlySpend(supabase, businessId, 7),
+        listReceipts(supabase, businessId),
+        listCategories(supabase, businessId),
       ]);
       setSpendByMonth(Object.fromEntries(months.map((m, i) => [m, spendArr[i] ?? []])));
       setBudgetsByMonth(Object.fromEntries(months.map((m, i) => [m, budgetArr[i] ?? []])));
       setVatByMonth(Object.fromEntries(months.map((m, i) => [m, vatArr[i] ?? null])));
       setMonthly(mon);
+      setRecent([...allReceipts].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '')).slice(0, 6));
+      setCatMap(Object.fromEntries(cats.map((c) => [c.id, c])));
     } finally {
       setLoading(false);
     }
@@ -221,6 +233,46 @@ export default function OverviewPage() {
             })}
           </div>
         </div>
+      </div>
+
+      {/* Latest receipts */}
+      <div className="card" style={{ marginTop: 16, padding: '18px 6px 6px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 12px', marginBottom: 14 }}>
+          <span style={{ fontSize: 16, fontWeight: 700 }}>Latest receipts</span>
+          <Link href="/receipts" style={{ fontSize: 13, fontWeight: 700, color: 'var(--brand)' }}>View all →</Link>
+        </div>
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr>
+              <th style={{ ...th, paddingLeft: 18 }}>MERCHANT</th><th style={th}>DATE</th><th style={th}>CATEGORY</th><th style={th}>TYPE</th><th style={th}>PAYMENT</th>
+              <th style={{ ...th, textAlign: 'right' }}>VAT</th><th style={{ ...th, textAlign: 'right' }}>TOTAL</th><th style={{ ...th, textAlign: 'right', paddingRight: 18 }}>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {recent.map((r) => {
+              const cat = r.category_id ? catMap[r.category_id] : undefined;
+              const synced = r.status === 'synced';
+              return (
+                <tr key={r.id}>
+                  <td style={{ ...td, paddingLeft: 18 }}>
+                    <div style={{ fontWeight: 600 }}>{r.merchant_name ?? 'Unknown merchant'}</div>
+                    <div style={{ fontSize: 11, color: 'var(--muted)' }}>{r.merchant_kra_pin ? `PIN · ${r.merchant_kra_pin}` : (r.invoice_no ?? '—')}</div>
+                  </td>
+                  <td style={{ ...td, color: '#6B7280' }}>{fmtDate(r.receipt_date)}</td>
+                  <td style={td}><span style={{ color: cat?.color ?? '#9A978F' }}>●</span> {cat?.name ?? 'Uncategorised'}</td>
+                  <td style={td}><span style={{ fontSize: 10, fontWeight: 700, color: r.tax_invoice_valid ? 'var(--green)' : '#9A4A17', background: r.tax_invoice_valid ? '#E3F5EC' : '#FDEFCF', padding: '3px 8px', borderRadius: 20 }}>{r.tax_invoice_valid ? 'TAX INVOICE' : 'RECEIPT'}</span></td>
+                  <td style={{ ...td, color: '#6B7280' }}>{r.payment_method ? PAY[r.payment_method] : '—'}</td>
+                  <td style={{ ...td, textAlign: 'right', color: '#6B7280' }}>{ksh(Number(r.vat_amount))}</td>
+                  <td style={{ ...td, textAlign: 'right', fontWeight: 800 }}>{ksh(Number(r.total))}</td>
+                  <td style={{ ...td, textAlign: 'right', paddingRight: 18 }}><span style={{ fontSize: 11, fontWeight: 700, color: synced ? 'var(--green)' : '#C98A1E' }}>● {synced ? 'Synced' : 'Not synced'}</span></td>
+                </tr>
+              );
+            })}
+            {!loading && recent.length === 0 && (
+              <tr><td colSpan={8} style={{ ...td, textAlign: 'center', color: 'var(--muted)', paddingLeft: 18 }}>No receipts yet — capture one in the Slipp app, or use Upload receipt.</td></tr>
+            )}
+          </tbody>
+        </table>
       </div>
     </>
   );

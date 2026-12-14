@@ -2,13 +2,15 @@ import { useCallback, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { listReceipts } from '@slipp/api';
-import type { Receipt } from '@slipp/types';
+import { listReceipts, listCategories } from '@slipp/api';
+import type { Receipt, Category } from '@slipp/types';
 import { theme, ksh } from '../../lib/theme';
 import { dayLabel } from '../../lib/dates';
 import { uploadReceiptFromLibrary } from '../../lib/upload';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
+
+const PAY: Record<string, string> = { mpesa: 'M-PESA', cash: 'Cash', card: 'Card', bank: 'Bank' };
 
 export default function Home() {
   const router = useRouter();
@@ -16,6 +18,7 @@ export default function Home() {
   const { businessId } = useSession();
   const [uploading, setUploading] = useState(false);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
+  const [catMap, setCatMap] = useState<Record<string, Category>>({});
   const [bizName, setBizName] = useState<string>('');
   const [loading, setLoading] = useState(true);
 
@@ -27,11 +30,13 @@ export default function Home() {
       Promise.all([
         listReceipts(supabase, businessId),
         supabase.from('businesses').select('name').eq('id', businessId).maybeSingle(),
+        listCategories(supabase, businessId),
       ])
-        .then(([r, biz]) => {
+        .then(([r, biz, cats]) => {
           if (!active) return;
           setReceipts(r);
           setBizName((biz.data as { name: string } | null)?.name ?? '');
+          setCatMap(Object.fromEntries(cats.map((c) => [c.id, c])));
         })
         .catch(() => active && setReceipts([]))
         .finally(() => active && setLoading(false));
@@ -42,7 +47,7 @@ export default function Home() {
   );
 
   const unsynced = receipts.filter((r) => r.status !== 'synced').length;
-  const recent = receipts.slice(0, 5);
+  const recent = [...receipts].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '')).slice(0, 5);
 
   async function upload() {
     if (uploading) return;
@@ -75,26 +80,48 @@ export default function Home() {
           <Text style={{ color: '#FCE3D4', fontSize: 12.5, marginTop: 2 }}>Snap it — Slipp reads the rest</Text>
         </Pressable>
 
-        <Text style={{ fontSize: 15, fontWeight: '700', color: theme.ink }}>Recent</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: theme.ink }}>Latest receipts</Text>
+          {recent.length > 0 && (
+            <Pressable onPress={() => router.push('/receipts')}>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: theme.brand }}>See all →</Text>
+            </Pressable>
+          )}
+        </View>
         {loading ? (
           <ActivityIndicator color={theme.brand} style={{ marginTop: 10 }} />
         ) : recent.length === 0 ? (
           <Text style={{ color: theme.muted, fontSize: 13 }}>No receipts yet. Capture or upload one to get started.</Text>
         ) : (
-          recent.map((r) => (
-            <Pressable key={r.id} onPress={() => router.push(`/receipt/${r.id}`)} style={styles.row}>
-              <View style={{ width: 42, height: 42, borderRadius: 10, backgroundColor: '#EDE9E3', alignItems: 'center', justifyContent: 'center' }}>
-                <Text>🧾</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 14.5, fontWeight: '600', color: theme.ink }}>{r.merchant_name ?? 'Unknown merchant'}</Text>
-                <Text style={{ fontSize: 12, color: theme.muted }}>
-                  {dayLabel(r.receipt_date)}{r.tax_invoice_valid ? ' · Tax invoice' : ''}
-                </Text>
-              </View>
-              <Text style={{ fontSize: 15, fontWeight: '800', color: theme.ink }}>{ksh(r.total)}</Text>
-            </Pressable>
-          ))
+          recent.map((r) => {
+            const cat = r.category_id ? catMap[r.category_id] : undefined;
+            return (
+              <Pressable key={r.id} onPress={() => router.push(`/receipt/${r.id}`)} style={styles.row}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <Text style={{ fontSize: 14.5, fontWeight: '600', color: theme.ink }}>{r.merchant_name ?? 'Unknown merchant'}</Text>
+                    {cat && (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Text style={{ color: cat.color, fontSize: 11 }}>●</Text>
+                        <Text style={{ fontSize: 11.5, color: theme.muted }}>{cat.name}</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={{ fontSize: 12, color: theme.muted }}>
+                    {dayLabel(r.receipt_date)}{r.tax_invoice_valid ? ' · Tax invoice' : ''}{r.payment_method ? ' · ' + PAY[r.payment_method] : ''}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                  <Text style={{ fontSize: 15, fontWeight: '800', color: theme.ink }}>{ksh(r.total)}</Text>
+                  {r.status !== 'synced' && (
+                    <Text style={{ fontSize: 10, fontWeight: '700', color: r.status === 'needs_review' ? '#C98A1E' : theme.muted }}>
+                      {r.status === 'needs_review' ? 'Needs review' : 'Unsynced'}
+                    </Text>
+                  )}
+                </View>
+              </Pressable>
+            );
+          })
         )}
       </ScrollView>
 
