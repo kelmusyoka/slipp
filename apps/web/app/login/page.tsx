@@ -10,7 +10,7 @@ const lbl: CSSProperties = { fontSize: 12.5, fontWeight: 600, color: '#6B7280', 
 export default function LoginPage() {
   const router = useRouter();
   const [supabase] = useState(() => createClient());
-  const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [mode, setMode] = useState<'in' | 'up' | 'reset'>('in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -25,6 +25,14 @@ export default function LoginPage() {
     setNotice(null);
     try {
       const creds = { email: email.trim(), password };
+      if (mode === 'reset') {
+        const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: `${window.location.origin}/reset`,
+        });
+        if (err) throw err;
+        setNotice('Check your email for a link to set a new password.');
+        return;
+      }
       if (mode === 'up') {
         const { error: err } = await supabase.auth.signUp(creds);
         if (err) throw err;
@@ -72,25 +80,44 @@ export default function LoginPage() {
 
       <div style={{ flex: '1 1 520px', minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 64 }}>
         <form onSubmit={submit} style={{ width: '100%', maxWidth: 400 }}>
-          <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.4px' }}>{mode === 'in' ? 'Sign in to your dashboard' : 'Create your account'}</div>
-          <div style={{ fontSize: 14, color: 'var(--muted)', margin: '6px 0 30px' }}>Snap receipts, track spend, stay KRA-ready.</div>
+          <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.4px' }}>{mode === 'in' ? 'Sign in to your dashboard' : mode === 'up' ? 'Create your account' : 'Reset your password'}</div>
+          <div style={{ fontSize: 14, color: 'var(--muted)', margin: '6px 0 30px' }}>{mode === 'reset' ? "We'll email you a link to set a new password." : 'Snap receipts, track spend, stay KRA-ready.'}</div>
 
           <label style={lbl} htmlFor="email">Work email</label>
           <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" style={{ ...fld, marginBottom: 18 }} />
-          <label style={lbl} htmlFor="password">Password</label>
-          <input id="password" type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" style={{ ...fld, marginBottom: 14 }} />
+          {mode !== 'reset' && (
+            <>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <label style={lbl} htmlFor="password">Password</label>
+                {mode === 'in' && (
+                  <button type="button" onClick={() => { setMode('reset'); setError(null); setNotice(null); }} style={{ color: 'var(--brand)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', fontSize: 12.5 }}>
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <input id="password" type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" style={{ ...fld, marginBottom: 14 }} />
+            </>
+          )}
 
           {error && <div style={{ color: '#C0392B', fontSize: 13, marginBottom: 12 }}>{error}</div>}
           {notice && <div style={{ color: 'var(--green)', fontSize: 13, marginBottom: 12 }}>{notice}</div>}
 
-          <button type="submit" disabled={busy} style={{ display: 'block', width: '100%', background: 'var(--brand)', color: '#fff', textAlign: 'center', padding: 15, borderRadius: 12, fontSize: 15, fontWeight: 700, border: 'none', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1 }}>
-            {busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : 'Create account'}
+          <button type="submit" disabled={busy} style={{ display: 'block', width: '100%', background: 'var(--brand)', color: '#fff', textAlign: 'center', padding: 15, borderRadius: 12, fontSize: 15, fontWeight: 700, border: 'none', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.7 : 1, marginTop: mode === 'reset' ? 4 : 0 }}>
+            {busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create account' : 'Send reset link'}
           </button>
           <div style={{ textAlign: 'center', fontSize: 13.5, color: 'var(--muted)', marginTop: 18 }}>
-            {mode === 'in' ? 'New to Slipp? ' : 'Already have an account? '}
-            <button type="button" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setError(null); setNotice(null); }} style={{ color: 'var(--brand)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', fontSize: 13.5 }}>
-              {mode === 'in' ? 'Create a business account' : 'Sign in'}
-            </button>
+            {mode === 'reset' ? (
+              <button type="button" onClick={() => { setMode('in'); setError(null); setNotice(null); }} style={{ color: 'var(--brand)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', fontSize: 13.5 }}>
+                ‹ Back to sign in
+              </button>
+            ) : (
+              <>
+                {mode === 'in' ? 'New to Slipp? ' : 'Already have an account? '}
+                <button type="button" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setError(null); setNotice(null); }} style={{ color: 'var(--brand)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', fontSize: 13.5 }}>
+                  {mode === 'in' ? 'Create a business account' : 'Sign in'}
+                </button>
+              </>
+            )}
           </div>
         </form>
       </div>

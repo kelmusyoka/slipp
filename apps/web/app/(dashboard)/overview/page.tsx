@@ -1,49 +1,96 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { financialHealth, generateBudgetTips } from '@slipp/logic';
-import { DEMO_MONTHLY, DEMO_CATEGORIES_BY_MONTH, DEMO_VAT } from '@/lib/demo';
-
-const MONTHS = ['Oct', 'Nov', 'Dec'] as const;
-type Month = (typeof MONTHS)[number];
+import { ensureBusiness, spendByCategory, listBudgets, vatSummary, monthlySpend } from '@slipp/api';
+import type { SpendByCategory, Budget, VatSummary, MonthlySpend } from '@slipp/types';
+import { createClient } from '@/lib/supabase/client';
+import { recentMonthKeys, prevMonthKey, monthShort } from '@/lib/dates';
 
 const ksh = (n: number) => 'KSh ' + Math.round(n).toLocaleString('en-KE');
 
 export default function OverviewPage() {
-  const [month, setMonth] = useState<Month>('Dec');
+  const [supabase] = useState(() => createClient());
+  const months = useMemo(() => recentMonthKeys(3), []);
+  const [sel, setSel] = useState<string>(months[months.length - 1]!);
+  const [loading, setLoading] = useState(true);
+
+  const [spendByMonth, setSpendByMonth] = useState<Record<string, SpendByCategory[]>>({});
+  const [budgetsByMonth, setBudgetsByMonth] = useState<Record<string, Budget[]>>({});
+  const [vatByMonth, setVatByMonth] = useState<Record<string, VatSummary | null>>({});
+  const [monthly, setMonthly] = useState<MonthlySpend[]>([]);
+
   const [mounted, setMounted] = useState(false);
   const [score, setScore] = useState(0);
 
-  const cats = DEMO_CATEGORIES_BY_MONTH[month]!;
-  const totalSpend = cats.reduce((s, c) => s + c.spend, 0);
-  const totalBudget = cats.reduce((s, c) => s + c.budget, 0);
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const businessId = await ensureBusiness(supabase);
+      const [spendArr, budgetArr, vatArr, mon] = await Promise.all([
+        Promise.all(months.map((m) => spendByCategory(supabase, businessId, m))),
+        Promise.all(months.map((m) => listBudgets(supabase, businessId, m))),
+        Promise.all(months.map((m) => vatSummary(supabase, businessId, m))),
+        monthlySpend(supabase, businessId, 7),
+      ]);
+      setSpendByMonth(Object.fromEntries(months.map((m, i) => [m, spendArr[i] ?? []])));
+      setBudgetsByMonth(Object.fromEntries(months.map((m, i) => [m, budgetArr[i] ?? []])));
+      setVatByMonth(Object.fromEntries(months.map((m, i) => [m, vatArr[i] ?? null])));
+      setMonthly(mon);
+    } finally {
+      setLoading(false);
+    }
+  }, [supabase, months]);
 
-  // Feature B: financial-health score from shared logic.
+  useEffect(() => { load(); }, [load]);
+
+  const spend = spendByMonth[sel] ?? [];
+  const budgets = budgetsByMonth[sel] ?? [];
+  const vat = vatByMonth[sel] ?? null;
+  const prevSpend = spendByMonth[prevMonthKey(sel)] ?? [];
+
+  const totalSpend = spend.reduce((s, c) => s + Number(c.total_spend), 0);
+  const totalBudget = budgets.reduce((s, b) => s + Number(b.amount), 0);
+  const budgetMap: Record<string, number> = {};
+  budgets.forEach((b) => { if (b.category_id) budgetMap[b.category_id] = Number(b.amount); });
+  const prevMap: Record<string, number> = {};
+  prevSpend.forEach((c) => { if (c.category_id) prevMap[c.category_id] = Number(c.total_spend); });
+
+  const lastMonthTotal = monthly.find((m) => m.period_month === prevMonthKey(sel))?.total_spend ?? prevSpend.reduce((s, c) => s + Number(c.total_spend), 0);
+  const receiptsThisMonth = monthly.find((m) => m.period_month === sel)?.receipt_count ?? spend.reduce((s, c) => s + Number(c.receipt_count), 0);
+  const recoverableVat = Math.max(0, Number(vat?.total_vat ?? 0) - Number(vat?.reclaimable_vat ?? 0));
+  const deltaPct = lastMonthTotal > 0 ? Math.round(((totalSpend - lastMonthTotal) / lastMonthTotal) * 100) : 0;
+
   const health = useMemo(
-    () =>
-      financialHealth({
-        totalSpend,
-        totalBudget,
-        reclaimableInvoices: DEMO_VAT.validCount,
-        nonCompliantInvoices: DEMO_VAT.nonCompliantCount,
-        receiptsThisMonth: 18,
-      }),
-    [totalSpend, totalBudget]
+    () => financialHealth({
+      totalSpend,
+      totalBudget,
+      reclaimableInvoices: Number(vat?.valid_invoice_count ?? 0),
+      nonCompliantInvoices: Number(vat?.non_compliant_count ?? 0),
+      receiptsThisMonth: Number(receiptsThisMonth),
+    }),
+    [totalSpend, totalBudget, vat, receiptsThisMonth]
   );
 
-  // Feature A: budget tips from shared logic.
   const tips = useMemo(
-    () =>
-      generateBudgetTips(
-        cats.map((c) => ({ categoryId: null, name: c.name, spend: c.spend, budget: c.budget, prevSpend: c.prevSpend })),
-        { nonCompliantCount: DEMO_VAT.nonCompliantCount, recoverableVat: DEMO_VAT.recoverableVat }
-      ),
-    [cats]
+    () => generateBudgetTips(
+      spend.map((c) => ({
+        categoryId: c.category_id,
+        name: c.category_name ?? 'Uncategorised',
+        spend: Number(c.total_spend),
+        budget: budgetMap[c.category_id ?? ''] ?? 0,
+        prevSpend: prevMap[c.category_id ?? ''] ?? 0,
+      })),
+      { nonCompliantCount: Number(vat?.non_compliant_count ?? 0), recoverableVat }
+    ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [spend, vat]
   );
 
   useEffect(() => {
     setMounted(true);
     let v = 0;
     const target = health.score;
+    if (target <= 0) { setScore(0); return; }
     const i = setInterval(() => {
       v += Math.ceil((target - v) / 6);
       if (v >= target) { v = target; clearInterval(i); }
@@ -52,8 +99,9 @@ export default function OverviewPage() {
     return () => clearInterval(i);
   }, [health.score]);
 
-  const maxCat = Math.max(...cats.map((c) => c.spend));
-  const maxMonth = Math.max(...DEMO_MONTHLY.map((m) => m.total));
+  const sortedCats = [...spend].sort((a, b) => Number(b.total_spend) - Number(a.total_spend));
+  const maxCat = Math.max(1, ...sortedCats.map((c) => Number(c.total_spend)));
+  const maxMonth = Math.max(1, ...monthly.map((m) => Number(m.total_spend)));
   const dash = 440 - 440 * (health.score / 100) * (mounted ? 1 : 0);
   const tipBg: Record<string, [string, string]> = {
     warn: ['#FDE7E5', '#C0392B'], info: ['#FDEFCF', '#B5760B'], opportunity: ['#E3F5EC', '#17A673'],
@@ -67,13 +115,14 @@ export default function OverviewPage() {
           <div style={{ fontSize: 13, color: 'var(--muted)' }}>Financial position</div>
           <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-.4px' }}>Overview</div>
         </div>
+        {loading && <div style={{ fontSize: 13, color: 'var(--muted)' }}>Loading…</div>}
       </div>
 
       {/* Metrics */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 14, marginBottom: 16 }}>
-        <Metric label="TOTAL SPEND" value={ksh(totalSpend)} sub="↓ 8% vs last month" subColor="var(--green)" />
-        <Metric label="LAST MONTH" value={ksh(93900)} sub="November 2026" />
-        <Metric label="VAT RECLAIMABLE" value={ksh(DEMO_VAT.reclaimable)} sub={`${DEMO_VAT.validCount} valid invoices`} subColor="var(--brand)" />
+        <Metric label="TOTAL SPEND" value={ksh(totalSpend)} sub={lastMonthTotal > 0 ? `${deltaPct <= 0 ? '↓' : '↑'} ${Math.abs(deltaPct)}% vs last month` : 'This month'} subColor={deltaPct <= 0 ? 'var(--green)' : '#C0392B'} />
+        <Metric label="LAST MONTH" value={ksh(lastMonthTotal)} sub={monthShort(prevMonthKey(sel))} />
+        <Metric label="VAT RECLAIMABLE" value={ksh(Number(vat?.reclaimable_vat ?? 0))} sub={`${Number(vat?.valid_invoice_count ?? 0)} valid invoices`} subColor="var(--brand)" />
         <Metric label="BUDGET HEALTH" value={`${health.components.budgetAdherence}%`} sub={health.band} subColor="var(--green)" />
       </div>
 
@@ -82,19 +131,20 @@ export default function OverviewPage() {
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
             <span style={{ fontSize: 16, fontWeight: 700 }}>Spend over time</span>
-            <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>Last 7 months</span>
+            <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>Last {monthly.length || 7} months</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, height: 200, paddingLeft: 4 }}>
-            {DEMO_MONTHLY.map((m, i) => (
-              <div key={m.label} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, height: '100%', justifyContent: 'flex-end' }}>
-                <div className="bar" style={{ width: '100%', maxWidth: 38, background: i === 6 ? 'var(--brand)' : '#E4DFD6', borderRadius: '7px 7px 0 0', height: mounted ? `${(m.total / maxMonth) * 180}px` : '0px' }} />
-                <span style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 600 }}>{m.label}</span>
+            {monthly.length === 0 && <div style={{ color: 'var(--muted)', fontSize: 13, alignSelf: 'center' }}>No spend recorded yet.</div>}
+            {monthly.map((m) => (
+              <div key={m.period_month} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, height: '100%', justifyContent: 'flex-end' }}>
+                <div className="bar" style={{ width: '100%', maxWidth: 38, background: m.period_month === sel ? 'var(--brand)' : '#E4DFD6', borderRadius: '7px 7px 0 0', height: mounted ? `${(Number(m.total_spend) / maxMonth) * 180}px` : '0px' }} />
+                <span style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 600 }}>{monthShort(m.period_month)}</span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Feature B: animated financial health */}
+        {/* Financial health */}
         <div className="card" style={{ background: 'var(--ink)', color: '#fff', position: 'relative', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', top: -50, right: -40, width: 180, height: 180, borderRadius: '50%', background: 'radial-gradient(circle,rgba(242,100,30,.5) 0,rgba(242,100,30,0) 70%)' }} />
           <div style={{ fontSize: 16, fontWeight: 700, position: 'relative' }}>Financial health</div>
@@ -117,30 +167,40 @@ export default function OverviewPage() {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        {/* Feature C: category breakdown with month filter */}
+        {/* Category breakdown with month filter */}
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <span style={{ fontSize: 16, fontWeight: 700 }}>Spend by category</span>
           </div>
           <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-            {MONTHS.map((m) => (
-              <button key={m} onClick={() => setMonth(m)} className={`mo ${month === m ? 'on' : ''}`}>{m}</button>
+            {months.map((m) => (
+              <button
+                key={m}
+                onClick={() => setSel(m)}
+                style={{ border: `1.5px solid ${sel === m ? 'var(--ink)' : '#E8E6E1'}`, background: sel === m ? 'var(--ink)' : '#fff', color: sel === m ? '#fff' : '#4B4842', borderRadius: 18, padding: '6px 14px', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+              >
+                {monthShort(m)}
+              </button>
             ))}
           </div>
-          {cats.map((c) => (
-            <div key={c.name} style={{ marginBottom: 14 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
-                <span style={{ fontWeight: 600 }}><span style={{ color: c.color }}>●</span> {c.name}</span>
-                <span style={{ color: '#6B7280' }}>{ksh(c.spend)}</span>
+          {sortedCats.length === 0 && <div style={{ color: 'var(--muted)', fontSize: 13 }}>No spend for this month.</div>}
+          {sortedCats.map((c) => {
+            const color = c.category_color ?? '#9A978F';
+            return (
+              <div key={c.category_id ?? 'none'} style={{ marginBottom: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 6 }}>
+                  <span style={{ fontWeight: 600 }}><span style={{ color }}>●</span> {c.category_name ?? 'Uncategorised'}</span>
+                  <span style={{ color: '#6B7280' }}>{ksh(Number(c.total_spend))}</span>
+                </div>
+                <div style={{ height: 9, background: 'var(--panel)', borderRadius: 5, overflow: 'hidden' }}>
+                  <div className="bar" style={{ width: mounted ? `${(Number(c.total_spend) / maxCat) * 100}%` : '0%', height: '100%', background: color, borderRadius: 5 }} />
+                </div>
               </div>
-              <div style={{ height: 9, background: 'var(--panel)', borderRadius: 5, overflow: 'hidden' }}>
-                <div className="bar" style={{ width: mounted ? `${(c.spend / maxCat) * 100}%` : '0%', height: '100%', background: c.color, borderRadius: 5 }} />
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        {/* Feature A: budget optimization tips */}
+        {/* Budget optimization tips */}
         <div className="card" style={{ background: '#FFF7F1', borderColor: '#F7D9C2' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 14 }}>
             <div style={{ width: 30, height: 30, borderRadius: 9, background: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -149,6 +209,7 @@ export default function OverviewPage() {
             <span style={{ fontSize: 16, fontWeight: 800 }}>Budget optimization tips</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {tips.length === 0 && <div style={{ fontSize: 13, color: '#5A3A22' }}>No tips right now — set category budgets to get tailored suggestions.</div>}
             {tips.map((t) => {
               const [bg, fg] = tipBg[t.severity]!;
               return (

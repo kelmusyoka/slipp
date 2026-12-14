@@ -26,14 +26,17 @@ export async function middleware(request: NextRequest) {
   );
 
   const { data: { user } } = await supabase.auth.getUser();
-  const isLogin = request.nextUrl.pathname === '/login';
+  const path = request.nextUrl.pathname;
+  // Public routes: the sign-in screen and the password-reset screen (reached
+  // from an email link that carries its own recovery token).
+  const isPublic = path === '/login' || path === '/reset';
 
-  if (!user && !isLogin) {
+  if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     return NextResponse.redirect(url);
   }
-  if (user && isLogin) {
+  if (user && path === '/login') {
     const url = request.nextUrl.clone();
     url.pathname = '/receipts';
     return NextResponse.redirect(url);
